@@ -12,6 +12,17 @@
     settings: '<circle cx="12" cy="12" r="3"/><path d="M12 2v3m0 14v3M2 12h3m14 0h3M4.9 4.9 7 7m10 10 2.1 2.1m0-14.2L17 7M7 17l-2.1 2.1"/>'
   };
   const t = (vi, en) => D.getPrefs().language === 'en' ? en : vi;
+  const esc = value => String(value == null ? '' : value).replace(/[&<>"']/g, ch => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[ch]);
+  function meHTML() {
+    const session = D.getSession ? D.getSession() : null;
+    const logoutStyle = 'margin-left:auto;border:1px solid var(--line);background:none;border-radius:8px;padding:5px 9px;font-size:11px;font-weight:600;cursor:pointer;color:inherit;white-space:nowrap';
+    if (session) {
+      const name = session.name || session.email;
+      const roleLabel = session.role === 'employer' ? t('Nhà tuyển dụng', 'Employer') : t('Ứng viên', 'Candidate');
+      return '<div class="me"><div class="avatar">' + esc(name.trim().charAt(0).toUpperCase()) + '</div><div style="flex:1;min-width:0"><b>' + esc(name) + '</b><span>' + esc(roleLabel) + (session.company ? ' · ' + esc(session.company) : '') + '</span></div><button type="button" class="logout" data-logout style="' + logoutStyle + '">' + t('Đăng xuất', 'Log out') + '</button></div>';
+    }
+    return '<a class="me login-cta" href="' + root + 'login.html" style="text-decoration:none"><div class="avatar" aria-hidden="true">→</div><div style="flex:1;min-width:0"><b>' + t('Đăng nhập', 'Sign in') + '</b><span>' + t('Dùng tài khoản dùng thử để cá nhân hóa', 'Try a demo account') + '</span></div></a>';
+  }
   function renderShell() {
     const host = document.getElementById('sidebar-root');
     if (host) {
@@ -23,7 +34,7 @@
         navLink('report', root + 'reports/index.html', t('Báo cáo', 'Reports')) +
         navLink('settings', root + 'settings/index.html', t('Cài đặt', 'Settings')) + '</nav>' +
         '<a class="role-switch" href="' + root + 'ViệcNhà - Tìm việc và ứng tuyển.html"><strong>' + t('Đang ở vai trò nhà tuyển dụng', 'Recruiter view') + '</strong><span>' + t('Chuyển sang khu vực ứng viên →', 'Switch to candidate view →') + '</span></a>' +
-        '<div class="me"><div class="avatar">L</div><div><b>Linh Nguyễn</b><span>' + t('Quản trị viên tuyển dụng', 'Recruiting administrator') + '</span></div></div></aside>';
+        meHTML() + '</aside>';
       const active = host.querySelector('[data-nav="' + page + '"]');
       if (active) active.setAttribute('aria-current', 'page');
     }
@@ -38,12 +49,14 @@
         role.innerHTML = '<strong>' + t('Đang ở vai trò nhà tuyển dụng', 'Recruiter view') + '</strong><span>' + t('Chuyển sang khu vực ứng viên →', 'Switch to candidate view →') + '</span>';
         existing.insertBefore(role, existing.querySelector('.me'));
       }
+      const meHost = existing.querySelector('.me');
+      if (meHost) meHost.outerHTML = meHTML();
     }
     translate();
     translateLegacyDashboard();
   }
   function translateLegacyDashboard() {
-    if (document.getElementById('sidebar-root')) return;
+    if (document.getElementById('sidebar-root') || !document.querySelector('.app')) return;
     const en = D.getPrefs().language === 'en';
     const h1 = document.querySelector('.top h1');
     if (h1) h1.textContent = en ? 'Good morning, Linh' : 'Chào buổi sáng, Linh';
@@ -78,5 +91,11 @@
   window.MachViecUI = { t, translate, applyTheme, refreshShell: renderShell, notify, escape: value => String(value == null ? '' : value).replace(/[&<>"']/g, ch => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[ch]), salary: job => job.salaryMin + '–' + job.salaryMax + ' triệu', date: value => { if (!value) return '—'; const d = new Date(value + 'T00:00:00'); return d.toLocaleDateString(D.getPrefs().language === 'en' ? 'en-GB' : 'vi-VN'); } };
   applyTheme();
   renderShell();
+  document.addEventListener('click', event => {
+    const button = event.target.closest('[data-logout]');
+    if (!button) return;
+    D.clearSession();
+    location.href = root + 'login.html';
+  });
   window.addEventListener('storage', event => { if (event.key === 'mach-viec.preferences.v1') { applyTheme(); renderShell(); } });
 })();

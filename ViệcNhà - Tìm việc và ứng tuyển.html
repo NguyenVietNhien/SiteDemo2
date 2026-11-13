@@ -39,6 +39,9 @@ button,input,select,textarea{font:inherit;color:inherit}
 .nav button:hover:not([aria-selected="true"]){background:rgba(255,255,255,.12)}
 .role-toggle{color:var(--on-pine);text-decoration:none;padding:8px 14px;border:1px solid rgba(255,255,255,.3);border-radius:999px;font-weight:600;font-size:.9rem;white-space:nowrap}
 .role-toggle:hover{background:rgba(255,255,255,.12)}
+.account-area{display:inline-flex;gap:8px;align-items:center}
+.chip{display:inline-flex;align-items:center;gap:8px;background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.3);border-radius:999px;padding:4px 13px 4px 4px;font-weight:600;font-size:.9rem;white-space:nowrap}
+.chip-av{width:27px;height:27px;border-radius:50%;background:var(--sun);color:var(--on-sun);display:grid;place-items:center;font-size:.8rem;font-weight:700}
 .nav .n{margin-left:4px;font-size:.8rem;background:var(--sun);color:var(--on-sun);padding:1px 7px;border-radius:999px}
 h1{font-size:clamp(2rem,5vw,3.5rem);line-height:1.08;letter-spacing:-.035em;font-weight:800;margin:0 0 12px;max-width:16ch}
 .lede{margin:0 0 28px;color:#c4dcd5;max-width:52ch}
@@ -158,7 +161,8 @@ footer{border-top:1px solid var(--line);padding:24px 0;color:var(--muted);font-s
         <button role="tab" id="t-apps" aria-selected="false" data-tab="apps">Đơn ứng tuyển<span class="n" id="cApps">0</span></button>
         <button role="tab" id="t-iv" aria-selected="false" data-tab="iv">Lịch phỏng vấn<span class="n" id="cIv">0</span></button>
       </nav>
-      <a class="role-toggle" href="recruitment-dashboard.html">Khu vực nhà tuyển dụng ↗</a>
+      <span class="account-area" id="accountArea"></span>
+      <a class="role-toggle" id="recruiterLink" href="recruitment-dashboard.html">Khu vực nhà tuyển dụng ↗</a>
     </div>
     <h1>Tìm việc hợp với bạn, nộp đơn trong vài phút</h1>
     <p class="lede">Lọc theo mức lương, cấp bậc và hình thức làm việc. Lưu lại tin ưng ý và theo dõi từng đơn đã nộp.</p>
@@ -448,8 +452,24 @@ render();
   if(!window.MachViec)return;
   var D=window.MachViec, shared=D.getJobs();
   document.documentElement.dataset.theme=D.getPrefs().theme;
-  var switchLink=document.querySelector('.role-toggle');
+  var switchLink=document.getElementById("recruiterLink");
   if(switchLink&&D.getPrefs().language==="en")switchLink.textContent="Recruiter workspace ↗";
+  /* Khu vực tài khoản: chip + Đăng xuất khi có phiên, nút Đăng nhập khi chưa */
+  var session=D.getSession?D.getSession():null;
+  var area=document.getElementById("accountArea");
+  if(area){
+    if(session){
+      var fullName=session.name||session.email, shortName=fullName.trim().split(" ").slice(-1)[0];
+      area.innerHTML='<span class="chip"><span class="chip-av" aria-hidden="true">'+esc(fullName.trim().charAt(0).toUpperCase())+'</span>'+esc(shortName)+'</span>'+
+      '<button class="role-toggle" type="button" data-logout>Đăng xuất</button>';
+    }else{
+      area.innerHTML='<a class="role-toggle" href="login.html?role=candidate">Đăng nhập</a>';
+    }
+  }
+  document.addEventListener("click",function(e){
+    var b=e.target.closest("[data-logout]");
+    if(b){D.clearSession();location.href="login.html";}
+  });
   var publicJobs=shared.filter(function(j){return j.status==="open"});
   publicJobs.forEach(function(j){
     [["#cat",j.department],["#loc",j.location],["select[name='level']",j.level],["select[name='type']",j.type]].forEach(function(pair){

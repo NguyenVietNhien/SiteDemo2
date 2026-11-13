@@ -1,0 +1,340 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Đăng nhập · ViệcNhà &amp; Mạch Việc</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+body{margin:0;min-height:100vh;background:var(--bg);color:var(--ink);font:400 16px/1.55 "Be Vietnam Pro",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+button,input{font:inherit;color:inherit}
+:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+
+/* ===== 2 bảng màu theo vai trò ===== */
+body[data-role="candidate"]{
+  --brand:#0f3d3a; --brand-ink:#f4faf7; --brand-accent:#f2b632;
+  --accent:#f2b632; --accent-ink:#2b2000;
+  --bg:#edf2ef; --surface:#ffffff; --ink:#12302d; --muted:#5a706c; --line:#d3dfda; --soft:#e2eee9; --danger:#b3392f;
+}
+body[data-role="employer"]{
+  --brand:#0B1F3A; --brand-ink:#ffffff; --brand-accent:#7d94ff;
+  --accent:#3355FF; --accent-ink:#ffffff;
+  --bg:#F3F5F8; --surface:#ffffff; --ink:#0F1B2D; --muted:#5B6B80; --line:#DCE2EA; --soft:#E9EDF3; --danger:#E04B55;
+}
+body[data-theme="dark"]{color-scheme:dark}
+body[data-theme="dark"][data-role="candidate"]{--bg:#0c1b1a;--surface:#132826;--ink:#e6f1ed;--muted:#9bb3ad;--line:#26413e;--soft:#193632;--danger:#ff8f84}
+body[data-theme="dark"][data-role="employer"]{--bg:#101722;--surface:#182231;--ink:#e8eef7;--muted:#9baac0;--line:#2b394b;--soft:#243247;--danger:#ff858d}
+
+/* ===== khung 2 cột ===== */
+.login{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);min-height:100vh}
+.brand-panel{background:var(--brand);color:var(--brand-ink);padding:clamp(26px,4.5vw,60px);display:flex;flex-direction:column;gap:30px}
+.brand-top{display:flex;justify-content:space-between;align-items:center;gap:12px}
+.brand-logo{font-weight:800;font-size:1.35rem;letter-spacing:-.02em;text-decoration:none;color:inherit}
+.brand-logo b{color:var(--brand-accent)}
+.home-link{color:inherit;opacity:.85;text-decoration:none;font-size:.88rem;border:1px solid rgba(255,255,255,.3);padding:7px 14px;border-radius:999px;white-space:nowrap}
+.home-link:hover{background:rgba(255,255,255,.12)}
+.brand-body{margin:auto 0;display:grid;gap:14px;padding:26px 0}
+.brand-body h1{margin:0;font-size:clamp(1.8rem,3.4vw,2.9rem);line-height:1.12;letter-spacing:-.03em;font-weight:800;max-width:17ch}
+.brand-body>p{margin:0;color:rgba(255,255,255,.78);max-width:46ch}
+.stats{list-style:none;margin:6px 0 0;padding:0;display:grid;gap:10px}
+.stats li{display:flex;gap:10px;align-items:flex-start;font-size:.95rem}
+.stats svg{flex:none;margin-top:2px}
+.brand-note{margin:0;font-size:.8rem;opacity:.7}
+
+/* ===== cột form ===== */
+.form-panel{display:grid;place-items:center;padding:clamp(22px,4vw,48px)}
+.form-card{width:min(440px,100%);display:grid;gap:16px}
+.role-tabs{display:grid;grid-template-columns:1fr 1fr;background:var(--soft);border-radius:12px;padding:4px;gap:4px}
+.role-tabs button{border:0;background:none;border-radius:9px;padding:10px;font-weight:600;cursor:pointer;color:var(--muted)}
+.role-tabs button[aria-selected="true"]{background:var(--surface);color:var(--ink);box-shadow:0 1px 3px rgba(0,0,0,.14)}
+.form-head h2{margin:0;font-size:1.5rem;letter-spacing:-.02em}
+.form-head p{margin:4px 0 0;color:var(--muted);font-size:.95rem}
+.alert{background:#fdeceb;color:#8f2b23;border:1px solid #f3c2bd;border-radius:10px;padding:10px 14px;font-size:.92rem}
+body[data-theme="dark"] .alert{background:rgba(224,75,85,.14);color:var(--danger);border-color:var(--danger)}
+.field{display:grid;gap:6px}
+.field>label{font-weight:600;font-size:.92rem}
+.field input{border:1px solid var(--line);border-radius:10px;padding:12px 14px;background:var(--surface);width:100%}
+.field input:focus{border-color:var(--accent)}
+.field input[aria-invalid="true"]{border-color:var(--danger)}
+.pw-wrap{position:relative}
+.pw-wrap input{padding-right:58px}
+.pw-toggle{position:absolute;right:6px;top:50%;transform:translateY(-50%);border:0;background:none;cursor:pointer;padding:7px 10px;border-radius:8px;color:var(--muted);font-size:.85rem;font-weight:600}
+.form-row{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
+.chk{display:flex;gap:8px;align-items:center;font-size:.93rem;color:var(--muted);cursor:pointer}
+.link{background:none;border:0;color:var(--muted);text-decoration:underline;cursor:pointer;padding:0;font-size:.93rem}
+.btn{width:100%;border:0;background:var(--accent);color:var(--accent-ink);border-radius:10px;padding:13px;font-weight:700;cursor:pointer;font-size:1rem}
+.btn:hover{filter:brightness(1.05)}
+.btn.google{background:var(--surface);color:var(--ink);border:1px solid var(--line);font-weight:600;display:inline-flex;align-items:center;justify-content:center;gap:10px}
+.btn.google:hover{background:var(--soft);filter:none}
+.or{display:flex;gap:12px;align-items:center;color:var(--muted);font-size:.85rem;margin:2px 0}
+.or::before,.or::after{content:"";height:1px;background:var(--line);flex:1}
+.switch-mode{text-align:center;font-size:.93rem;color:var(--muted);margin:0}
+.demo{border:1px dashed var(--line);border-radius:12px;padding:14px 16px;display:grid;gap:10px;background:var(--soft)}
+.demo h3{margin:0;font-size:.95rem}
+.demo p{margin:0;font-size:.88rem;color:var(--muted)}
+.demo code{background:var(--surface);border:1px solid var(--line);border-radius:6px;padding:1px 7px;font-size:.85rem}
+.demo-btns{display:flex;gap:8px;flex-wrap:wrap}
+.demo-btns button{flex:1;border:1px solid var(--line);background:var(--surface);border-radius:9px;padding:9px 10px;font-weight:600;cursor:pointer;font-size:.9rem}
+.demo-btns button:hover{border-color:var(--accent)}
+.toast{position:fixed;left:50%;bottom:24px;transform:translate(-50%,16px);background:var(--ink);color:var(--bg);padding:11px 18px;border-radius:999px;font-size:.92rem;opacity:0;pointer-events:none;transition:.25s;max-width:90vw}
+.toast.show{opacity:1;transform:translate(-50%,0)}
+
+dialog{border:0;border-radius:16px;padding:24px;width:min(420px,92vw);background:var(--surface);color:var(--ink)}
+dialog::backdrop{background:rgba(5,20,18,.6)}
+dialog h3{margin:0 0 8px;font-size:1.15rem}
+dialog p{margin:0 0 16px;color:var(--muted);font-size:.93rem}
+
+@media (max-width:880px){
+  .login{grid-template-columns:1fr}
+  .brand-panel{padding:24px;gap:16px}
+  .brand-body{padding:6px 0}
+  .brand-body h1{font-size:1.55rem}
+  .stats,.brand-note{display:none}
+  .form-panel{padding:26px 18px 44px}
+}
+</style>
+</head>
+<body data-role="candidate" data-page="login" data-root="">
+<main class="login">
+
+  <section class="brand-panel" aria-label="Giới thiệu">
+    <div class="brand-top">
+      <a class="brand-logo" id="brandLogo" href="ViệcNhà - Tìm việc và ứng tuyển.html">Việc<b>Nhà</b></a>
+      <a class="home-link" id="homeLink" href="ViệcNhà - Tìm việc và ứng tuyển.html" data-vi="← Về trang chủ" data-en="← Back to home">← Về trang chủ</a>
+    </div>
+    <div class="brand-body">
+      <h1 id="brandHeadline">Tìm việc hợp với bạn, nộp đơn trong vài phút</h1>
+      <p id="brandCopy">Lọc theo mức lương, cấp bậc và hình thức làm việc. Lưu lại tin ưng ý và theo dõi từng đơn đã nộp.</p>
+      <ul class="stats" id="brandStats"></ul>
+    </div>
+    <p class="brand-note" data-vi="Giao diện mẫu phục vụ demo luồng tuyển dụng — dữ liệu lưu trên trình duyệt của bạn." data-en="Sample interface for the recruiting flow demo — data stays in your browser.">Giao diện mẫu phục vụ demo luồng tuyển dụng — dữ liệu lưu trên trình duyệt của bạn.</p>
+  </section>
+
+  <section class="form-panel">
+    <div class="form-card">
+      <div class="role-tabs" role="tablist" aria-label="Chọn vai trò đăng nhập">
+        <button type="button" role="tab" id="tab-candidate" aria-selected="true" data-role-tab="candidate"><span data-vi="Ứng viên" data-en="Candidate">Ứng viên</span></button>
+        <button type="button" role="tab" id="tab-employer" aria-selected="false" data-role-tab="employer"><span data-vi="Nhà tuyển dụng" data-en="Employer">Nhà tuyển dụng</span></button>
+      </div>
+
+      <form id="authForm" novalidate>
+        <div class="form-head">
+          <h2 id="formTitle">Đăng nhập</h2>
+          <p id="formSub">Đăng nhập để tiếp tục với vai trò ứng viên.</p>
+        </div>
+        <div class="alert" id="formAlert" role="alert" hidden></div>
+        <div class="field" id="fieldName" hidden>
+          <label for="name" data-vi="Họ và tên" data-en="Full name">Họ và tên</label>
+          <input id="name" name="name" autocomplete="name" data-placeholder-vi="Ví dụ: Nguyễn Văn A" data-placeholder-en="e.g. John Doe" placeholder="Ví dụ: Nguyễn Văn A">
+        </div>
+        <div class="field" id="fieldCompany" hidden>
+          <label for="company" data-vi="Tên công ty" data-en="Company name">Tên công ty</label>
+          <input id="company" name="company" autocomplete="organization" data-placeholder-vi="Ví dụ: Công ty Mạch Việc" data-placeholder-en="e.g. Acme Inc." placeholder="Ví dụ: Công ty Mạch Việc">
+        </div>
+        <div class="field">
+          <label for="email" data-vi="Email" data-en="Email">Email</label>
+          <input id="email" name="email" type="email" autocomplete="email" placeholder="ban@vi-dung.vn">
+        </div>
+        <div class="field">
+          <label for="password" data-vi="Mật khẩu" data-en="Password">Mật khẩu</label>
+          <div class="pw-wrap">
+            <input id="password" name="password" type="password" autocomplete="current-password" placeholder="••••••••">
+            <button type="button" class="pw-toggle" id="pwToggle" aria-label="Hiện mật khẩu">Hiện</button>
+          </div>
+        </div>
+        <div class="field" id="fieldConfirm" hidden>
+          <label for="confirm" data-vi="Nhập lại mật khẩu" data-en="Confirm password">Nhập lại mật khẩu</label>
+          <input id="confirm" name="confirm" type="password" autocomplete="new-password" placeholder="••••••••">
+        </div>
+        <div class="form-row" id="rowLogin">
+          <label class="chk"><input type="checkbox" id="remember" checked> <span data-vi="Ghi nhớ đăng nhập" data-en="Remember me">Ghi nhớ đăng nhập</span></label>
+          <button type="button" class="link" id="forgotBtn" data-vi="Quên mật khẩu?" data-en="Forgot password?">Quên mật khẩu?</button>
+        </div>
+        <button class="btn" type="submit" id="submitBtn">Đăng nhập</button>
+        <div class="or" data-vi="hoặc" data-en="or">hoặc</div>
+        <button class="btn google" type="button" id="googleBtn">
+          <svg width="18" height="18" viewBox="0 0 48 48" aria-hidden="true"><path fill="#EA4335" d="M24 9.5c3.5 0 6.6 1.2 9 3.5l6.7-6.7C35.6 2.4 30.2 0 24 0 14.6 0 6.5 5.4 2.6 13.2l7.8 6.1C12.3 13.3 17.7 9.5 24 9.5z"/><path fill="#4285F4" d="M46.5 24.5c0-1.6-.1-3.1-.4-4.5H24v9h12.7c-.6 3-2.3 5.5-4.8 7.2l7.5 5.8c4.4-4.1 7.1-10.1 7.1-17.5z"/><path fill="#FBBC05" d="M10.4 28.7A14.5 14.5 0 0 1 9.6 24c0-1.6.3-3.2.8-4.7l-7.8-6.1A24 24 0 0 0 0 24c0 3.9.9 7.5 2.6 10.8l7.8-6.1z"/><path fill="#34A853" d="M24 48c6.5 0 11.9-2.1 15.9-5.8l-7.5-5.8c-2.1 1.4-4.8 2.3-8.4 2.3-6.3 0-11.7-3.8-13.6-9.1l-7.8 6.1C6.5 42.6 14.6 48 24 48z"/></svg>
+          <span data-vi="Đăng nhập với Google" data-en="Sign in with Google">Đăng nhập với Google</span>
+        </button>
+        <p class="switch-mode"><span id="modeLabel" data-vi="Chưa có tài khoản?" data-en="No account yet?">Chưa có tài khoản?</span> <button type="button" class="link" id="modeToggle" data-vi="Đăng ký" data-en="Sign up">Đăng ký</button></p>
+      </form>
+
+      <div class="demo" aria-label="Tài khoản dùng thử">
+        <h3 data-vi="Tài khoản dùng thử" data-en="Demo accounts">Tài khoản dùng thử</h3>
+        <p><span data-vi="Mật khẩu chung" data-en="Shared password">Mật khẩu chung</span>: <code>demo123</code> · <span data-vi="Demo hiện tại" data-en="Current demo">Demo hiện tại</span>: <code id="demoEmail">ungvien@demo.vn</code></p>
+        <div class="demo-btns">
+          <button type="button" data-fill="candidate" data-vi="Điền form Ứng viên" data-en="Fill candidate form">Điền form Ứng viên</button>
+          <button type="button" data-fill="employer" data-vi="Điền form Nhà tuyển dụng" data-en="Fill employer form">Điền form Nhà tuyển dụng</button>
+        </div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<dialog id="forgotDlg">
+  <h3 data-vi="Quên mật khẩu" data-en="Forgot password">Quên mật khẩu</h3>
+  <p data-vi="Trong bản demo tĩnh này chưa có dịch vụ gửi email. Hãy dùng một trong hai tài khoản dùng thử với mật khẩu demo123." data-en="This static demo has no email service. Use one of the demo accounts with password demo123.">Trong bản demo tĩnh này chưa có dịch vụ gửi email. Hãy dùng một trong hai tài khoản dùng thử với mật khẩu demo123.</p>
+  <button class="btn" type="button" id="forgotClose" data-vi="Đã hiểu" data-en="Got it">Đã hiểu</button>
+</dialog>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script src="assets/recruitment-store.js"></script>
+<script src="assets/recruitment-shell.js"></script>
+<script>
+(() => {
+  'use strict';
+  const D = window.MachViec, UI = window.MachViecUI;
+  const $ = s => document.querySelector(s);
+  const lang = () => D.getPrefs().language;
+  const tr = (vi, en) => lang() === 'en' ? en : vi;
+
+  const ROLES = {
+    candidate: {
+      brand: 'Việc<b>Nhà</b>',
+      headline: { vi: 'Tìm việc hợp với bạn, nộp đơn trong vài phút', en: 'Find work that fits, apply in minutes' },
+      copy: { vi: 'Lọc theo mức lương, cấp bậc và hình thức làm việc. Lưu lại tin ưng ý và theo dõi từng đơn đã nộp.', en: 'Filter by pay, level, and work type. Save favorites and track every application you submit.' },
+      stats: {
+        vi: ['2.400+ việc làm đang mở từ hơn 800 công ty', 'Ứng tuyển nhanh, chỉ cần một CV', 'Theo dõi đơn ứng tuyển và lịch phỏng vấn tại một chỗ'],
+        en: ['2,400+ open jobs from 800+ companies', 'Quick apply with a single CV', 'Track applications and interviews in one place']
+      },
+      roleLabel: { vi: 'ứng viên', en: 'candidate' },
+      target: 'ViệcNhà - Tìm việc và ứng tuyển.html',
+      demo: 'ungvien@demo.vn',
+      title: { vi: 'Đăng nhập · ViệcNhà', en: 'Sign in · ViệcNha' }
+    },
+    employer: {
+      brand: 'Mạch <b>Việc</b>',
+      headline: { vi: 'Tuyển đúng người, nhanh hơn với dữ liệu rõ ràng', en: 'Hire the right people, faster, with clear data' },
+      copy: { vi: 'Đăng tin, sàng lọc hồ sơ, lập lịch phỏng vấn và theo dõi báo cáo tuyển dụng trong một không gian làm việc.', en: 'Post jobs, screen CVs, schedule interviews, and monitor recruiting reports in one workspace.' },
+      stats: {
+        vi: ['Đăng tin và cập nhật trạng thái ngay trong bảng', 'Sàng lọc CV với điểm phù hợp tự động', 'Báo cáo tuyển dụng trực quan, xuất file ngay'],
+        en: ['Post jobs and update status in one table', 'Screen CVs with automatic match scores', 'Visual recruiting reports, ready to export']
+      },
+      roleLabel: { vi: 'nhà tuyển dụng', en: 'employer' },
+      target: 'recruitment-dashboard.html',
+      demo: 'ntd@demo.vn',
+      title: { vi: 'Đăng nhập · Mạch Việc', en: 'Sign in · Mach Viec' }
+    }
+  };
+
+  let role = 'candidate', mode = 'login';
+  const params = new URLSearchParams(location.search);
+  const next = params.get('next') && /^[A-Za-z0-9_\-./%]+$/.test(params.get('next')) ? params.get('next') : null;
+
+  const form = $('#authForm'), alertBox = $('#formAlert');
+  const fields = { name: $('#name'), company: $('#company'), email: $('#email'), password: $('#password'), confirm: $('#confirm') };
+
+  function setAlert(message) { alertBox.textContent = message; alertBox.hidden = !message; }
+  function fail(input, message) {
+    input.setAttribute('aria-invalid', 'true');
+    setAlert(message);
+    input.focus();
+  }
+  function clearErrors() {
+    setAlert('');
+    Object.values(fields).forEach(input => input.removeAttribute('aria-invalid'));
+  }
+  Object.values(fields).forEach(input => input.addEventListener('input', () => {
+    input.removeAttribute('aria-invalid');
+    setAlert('');
+  }));
+
+  function applyRole(value) {
+    role = value;
+    document.body.dataset.role = value;
+    document.querySelectorAll('[data-role-tab]').forEach(tab => tab.setAttribute('aria-selected', String(tab.dataset.roleTab === value)));
+    const data = ROLES[value], l = lang();
+    $('#brandLogo').innerHTML = data.brand;
+    $('#brandLogo').href = data.target;
+    $('#homeLink').href = data.target;
+    $('#brandHeadline').textContent = data.headline[l];
+    $('#brandCopy').textContent = data.copy[l];
+    $('#brandStats').innerHTML = data.stats[l].map(item =>
+      '<li><svg width="18" height="18" viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="9" fill="rgba(255,255,255,.14)"/><path d="M6 10.2l2.6 2.6L14 7.4" fill="none" stroke="' + (value === 'candidate' ? '#f2b632' : '#7d94ff') + '" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>' + item + '</li>'
+    ).join('');
+    $('#demoEmail').textContent = data.demo;
+    document.title = data.title[l];
+    applyMode();
+  }
+  function applyMode() {
+    const isRegister = mode === 'register';
+    $('#fieldName').hidden = !isRegister;
+    $('#fieldConfirm').hidden = !isRegister;
+    $('#fieldCompany').hidden = !(isRegister && role === 'employer');
+    $('#rowLogin').hidden = isRegister;
+    $('#formTitle').textContent = isRegister ? tr('Tạo tài khoản', 'Create account') : tr('Đăng nhập', 'Sign in');
+    $('#formSub').textContent = isRegister
+      ? tr('Tạo tài khoản miễn phí, chỉ mất một phút.', 'Create a free account, it takes a minute.')
+      : tr('Đăng nhập để tiếp tục với vai trò ' + ROLES[role].roleLabel[lang()] + '.', 'Sign in to continue as a ' + ROLES[role].roleLabel.en + '.');
+    $('#submitBtn').textContent = isRegister ? tr('Tạo tài khoản', 'Create account') : tr('Đăng nhập', 'Sign in');
+    $('#modeLabel').textContent = isRegister ? tr('Đã có tài khoản?', 'Already have an account?') : tr('Chưa có tài khoản?', 'No account yet?');
+    $('#modeToggle').textContent = isRegister ? tr('Đăng nhập', 'Sign in') : tr('Đăng ký', 'Sign up');
+    fields.password.setAttribute('autocomplete', isRegister ? 'new-password' : 'current-password');
+  }
+
+  document.querySelectorAll('[data-role-tab]').forEach(tab => tab.addEventListener('click', () => { clearErrors(); applyRole(tab.dataset.roleTab); }));
+  $('#modeToggle').addEventListener('click', () => { clearErrors(); mode = mode === 'login' ? 'register' : 'login'; applyMode(); });
+
+  const pwToggle = $('#pwToggle');
+  pwToggle.addEventListener('click', () => {
+    const shown = fields.password.type === 'text';
+    fields.password.type = shown ? 'password' : 'text';
+    pwToggle.textContent = shown ? tr('Hiện', 'Show') : tr('Ẩn', 'Hide');
+    pwToggle.setAttribute('aria-label', shown ? tr('Hiện mật khẩu', 'Show password') : tr('Ẩn mật khẩu', 'Hide password'));
+  });
+  pwToggle.textContent = tr('Hiện', 'Show');
+  pwToggle.setAttribute('aria-label', tr('Hiện mật khẩu', 'Show password'));
+
+  $('#forgotBtn').addEventListener('click', () => $('#forgotDlg').showModal());
+  $('#forgotClose').addEventListener('click', () => $('#forgotDlg').close());
+  $('#googleBtn').addEventListener('click', () => UI.notify(tr('Đăng nhập bằng Google chỉ minh họa trong bản demo này.', 'Google sign-in is illustrative in this demo.')));
+  document.querySelectorAll('[data-fill]').forEach(button => button.addEventListener('click', () => {
+    const value = button.dataset.fill;
+    applyRole(value);
+    mode = 'login'; applyMode(); clearErrors();
+    fields.email.value = ROLES[value].demo;
+    fields.password.value = 'demo123';
+    $('#submitBtn').focus();
+  }));
+
+  form.addEventListener('submit', event => {
+    event.preventDefault();
+    clearErrors();
+    const email = fields.email.value.trim(), password = fields.password.value;
+    if (!email) return fail(fields.email, tr('Hãy nhập email.', 'Please enter your email.'));
+    if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) return fail(fields.email, tr('Email chưa đúng định dạng.', 'Enter a valid email address.'));
+    if (!password) return fail(fields.password, tr('Hãy nhập mật khẩu.', 'Please enter your password.'));
+    if (password.length < 6) return fail(fields.password, tr('Mật khẩu tối thiểu 6 ký tự.', 'Password needs at least 6 characters.'));
+
+    if (mode === 'register') {
+      const name = fields.name.value.trim(), company = fields.company.value.trim();
+      if (!name) return fail(fields.name, tr('Hãy nhập họ tên.', 'Please enter your full name.'));
+      if (role === 'employer' && !company) return fail(fields.company, tr('Hãy nhập tên công ty.', 'Please enter the company name.'));
+      if (fields.confirm.value !== password) return fail(fields.confirm, tr('Mật khẩu nhập lại chưa khớp.', 'Passwords do not match.'));
+      try {
+        const account = D.registerAccount({ role: role, name: name, email: email, password: password, company: company });
+        D.setSession({ role: account.role, name: account.name, email: account.email, company: account.company || null });
+        location.href = next || ROLES[account.role].target;
+      } catch (error) { setAlert(/đã có tài khoản/.test(error.message) ? tr('Email này đã có tài khoản. Hãy đăng nhập hoặc dùng email khác.', 'This email already has an account. Sign in or use a different email.') : error.message); }
+      return;
+    }
+
+    const account = D.verifyAccount(email, password);
+    if (!account) {
+      setAlert(tr('Email hoặc mật khẩu chưa đúng. Dùng nhanh tài khoản dùng thử ở khung bên dưới.', 'Email or password is incorrect. Use one of the demo accounts below.'));
+      return;
+    }
+    D.setSession({ role: account.role, name: account.name, email: account.email, company: account.company || null });
+    location.href = next || ROLES[account.role].target;
+  });
+
+  applyRole(params.get('role') === 'employer' ? 'employer' : 'candidate');
+})();
+</script>
+</body>
+</html>

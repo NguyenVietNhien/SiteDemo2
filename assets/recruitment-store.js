@@ -103,5 +103,61 @@
     return state.savedCandidates.slice();
   }
   function getSavedCandidates() { return clone(readState().savedCandidates); }
-  window.MachViec = { getJobs, saveJob, updateJob, getApplications, addApplication, updateApplication, getCandidates, toggleCandidate, getSavedCandidates, getPrefs, setPrefs };
+
+  /* ===== Tài khoản & phiên đăng nhập (bản demo tĩnh) ===== */
+  const SESSION_KEY = 'mach-viec.session.v1';
+  const ACCOUNTS_KEY = 'mach-viec.accounts.v1';
+  let memorySession = null;
+  let memoryAccounts = null;
+  const demoAccounts = [
+    { id: 'acc-candidate', role: 'candidate', name: 'Nguyễn Văn Bình', email: 'ungvien@demo.vn', password: 'demo123' },
+    { id: 'acc-employer', role: 'employer', name: 'Linh Nguyễn', company: 'Công ty Mạch Việc', email: 'ntd@demo.vn', password: 'demo123' }
+  ];
+  function readAccounts() {
+    if (memoryAccounts) return memoryAccounts;
+    try {
+      const value = JSON.parse(localStorage.getItem(ACCOUNTS_KEY) || 'null');
+      if (Array.isArray(value) && value.some(item => item && item.email === 'ungvien@demo.vn')) { memoryAccounts = value; return value; }
+    } catch (_) {}
+    memoryAccounts = clone(demoAccounts);
+    try { localStorage.setItem(ACCOUNTS_KEY, JSON.stringify(memoryAccounts)); } catch (_) {}
+    return memoryAccounts;
+  }
+  function writeAccounts(accounts) {
+    memoryAccounts = accounts;
+    try { localStorage.setItem(ACCOUNTS_KEY, JSON.stringify(accounts)); } catch (_) {}
+  }
+  function publicAccount(account) { const copy = clone(account); delete copy.password; return copy; }
+  function getSession() {
+    if (memorySession) return clone(memorySession);
+    try {
+      const value = JSON.parse(localStorage.getItem(SESSION_KEY) || 'null');
+      if (value && (value.role === 'candidate' || value.role === 'employer') && value.email) { memorySession = value; return clone(value); }
+    } catch (_) {}
+    return null;
+  }
+  function setSession(session) {
+    memorySession = session;
+    try { localStorage.setItem(SESSION_KEY, JSON.stringify(session)); } catch (_) {}
+    return clone(session);
+  }
+  function clearSession() {
+    memorySession = null;
+    try { localStorage.removeItem(SESSION_KEY); } catch (_) {}
+  }
+  function verifyAccount(email, password) {
+    const normalized = String(email || '').trim().toLowerCase();
+    const account = readAccounts().find(item => item.email.toLowerCase() === normalized && item.password === String(password || ''));
+    return account ? publicAccount(account) : null;
+  }
+  function registerAccount(input) {
+    const email = String(input.email || '').trim().toLowerCase();
+    if (!email) throw new Error('Email là trường bắt buộc.');
+    if (readAccounts().some(item => item.email.toLowerCase() === email)) throw new Error('Email này đã có tài khoản. Hãy đăng nhập hoặc dùng email khác.');
+    const account = { id: 'acc-' + Date.now(), role: input.role === 'employer' ? 'employer' : 'candidate', name: String(input.name || '').trim(), email: email, password: String(input.password || '') };
+    if (input.company) account.company = String(input.company).trim();
+    writeAccounts(readAccounts().concat([account]));
+    return publicAccount(account);
+  }
+  window.MachViec = { getJobs, saveJob, updateJob, getApplications, addApplication, updateApplication, getCandidates, toggleCandidate, getSavedCandidates, getPrefs, setPrefs, getSession, setSession, clearSession, verifyAccount, registerAccount };
 })();
