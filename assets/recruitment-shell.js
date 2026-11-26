@@ -18,7 +18,7 @@
     const logoutStyle = 'margin-left:auto;border:1px solid var(--line);background:none;border-radius:8px;padding:5px 9px;font-size:11px;font-weight:600;cursor:pointer;color:inherit;white-space:nowrap';
     if (session) {
       const name = session.name || session.email;
-      const roleLabel = session.role === 'employer' ? t('Nhà tuyển dụng', 'Employer') : t('Ứng viên', 'Candidate');
+      const roleLabel = session.role === 'admin' ? t('Quản trị viên', 'Administrator') : session.role === 'employer' ? t('Nhà tuyển dụng', 'Employer') : t('Ứng viên', 'Candidate');
       return '<div class="me"><div class="avatar">' + esc(name.trim().charAt(0).toUpperCase()) + '</div><div style="flex:1;min-width:0"><b>' + esc(name) + '</b><span>' + esc(roleLabel) + (session.company ? ' · ' + esc(session.company) : '') + '</span></div><button type="button" class="logout" data-logout style="' + logoutStyle + '">' + t('Đăng xuất', 'Log out') + '</button></div>';
     }
     return '<a class="me login-cta" href="' + root + 'login.html" style="text-decoration:none"><div class="avatar" aria-hidden="true">→</div><div style="flex:1;min-width:0"><b>' + t('Đăng nhập', 'Sign in') + '</b><span>' + t('Dùng tài khoản dùng thử để cá nhân hóa', 'Try a demo account') + '</span></div></a>';
@@ -34,6 +34,7 @@
         navLink('report', root + 'reports/index.html', t('Báo cáo', 'Reports')) +
         navLink('settings', root + 'settings/index.html', t('Cài đặt', 'Settings')) + '</nav>' +
         '<a class="role-switch" href="' + root + 'ViệcNhà - Tìm việc và ứng tuyển.html"><strong>' + t('Đang ở vai trò nhà tuyển dụng', 'Recruiter view') + '</strong><span>' + t('Chuyển sang khu vực ứng viên →', 'Switch to candidate view →') + '</span></a>' +
+        '<a class="role-switch" style="margin-top:8px" href="' + root + 'admin.html"><strong>' + t('Quản trị hệ thống', 'System admin') + '</strong><span>' + t('Mở cổng quản trị Mạch Việc →', 'Open admin console →') + '</span></a>' +
         meHTML() + '</aside>';
       const active = host.querySelector('[data-nav="' + page + '"]');
       if (active) active.setAttribute('aria-current', 'page');
@@ -48,12 +49,29 @@
         const role = document.createElement('a'); role.className = 'role-switch'; role.href = root + 'ViệcNhà - Tìm việc và ứng tuyển.html';
         role.innerHTML = '<strong>' + t('Đang ở vai trò nhà tuyển dụng', 'Recruiter view') + '</strong><span>' + t('Chuyển sang khu vực ứng viên →', 'Switch to candidate view →') + '</span>';
         existing.insertBefore(role, existing.querySelector('.me'));
+        const adm = document.createElement('a'); adm.className = 'role-switch'; adm.style.marginTop = '8px'; adm.href = root + 'admin.html';
+        adm.innerHTML = '<strong>' + t('Quản trị hệ thống', 'System admin') + '</strong><span>' + t('Mở cổng quản trị Mạch Việc →', 'Open admin console →') + '</span>';
+        existing.insertBefore(adm, existing.querySelector('.me'));
       }
       const meHost = existing.querySelector('.me');
       if (meHost) meHost.outerHTML = meHTML();
     }
+    renderMaintenanceBanner();
     translate();
     translateLegacyDashboard();
+  }
+  function renderMaintenanceBanner() {
+    const main = document.querySelector('main');
+    if (!main) return;
+    const old = main.querySelector('.maint-banner');
+    if (old) old.remove();
+    const maint = D.getAdminSettings ? D.getAdminSettings().maint : false;
+    if (!maint) return;
+    const div = document.createElement('div');
+    div.className = 'maint-banner';
+    div.setAttribute('role', 'status');
+    div.textContent = t('Hệ thống đang ở chế độ bảo trì do quản trị viên bật. Một số thay đổi có thể tạm hoãn hiển thị với ứng viên.', 'System maintenance mode is active. Candidate-facing updates may be paused.');
+    main.prepend(div);
   }
   function translateLegacyDashboard() {
     if (document.getElementById('sidebar-root') || !document.querySelector('.app')) return;
@@ -97,5 +115,8 @@
     D.clearSession();
     location.href = root + 'login.html';
   });
-  window.addEventListener('storage', event => { if (event.key === 'mach-viec.preferences.v1') { applyTheme(); renderShell(); } });
+  window.addEventListener('storage', event => {
+    if (event.key === 'mach-viec.preferences.v1') { applyTheme(); renderShell(); }
+    if (event.key === 'mach-viec.admin.v1') { renderMaintenanceBanner(); }
+  });
 })();

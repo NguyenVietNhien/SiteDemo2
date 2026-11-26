@@ -6,3 +6,10 @@ html[data-theme="dark"]{--paper:#101722;--surface:#182231;--ink:#e8eef7;--muted:
 @media(max-width:1050px){.app{grid-template-columns:216px minmax(0,1fr)}.grid.kpi-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.report-grid{grid-template-columns:1fr}}
 @media(max-width:760px){.app{grid-template-columns:1fr}.side{position:relative;height:auto;padding:12px 15px;display:flex;flex-direction:row;align-items:center;overflow-x:auto;gap:15px;border-right:0;border-bottom:1px solid var(--line)}.brand{white-space:nowrap;padding:0}.nav-caption,.me{display:none}.nav{display:flex}.nav a{white-space:nowrap;padding:8px 10px}.role-switch{margin:0 0 0 auto;min-width:140px}.main{padding:23px 16px 42px}.candidate-grid,.settings-grid{grid-template-columns:1fr}}
 @media(max-width:520px){.form-grid{grid-template-columns:1fr}.field.full{grid-column:auto}.grid.kpi-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.kpi-card{padding:12px}.kpi-card strong{font-size:23px}.actions{width:100%}.actions .btn{flex:1}}
+.status.pending{background:#fdf0d3;color:#7a4e00}.status.revise{background:#e6ebff;color:#1b2f9e}.status.removed{background:#fbe4e6;color:#8e232c}
+html[data-theme="dark"] .status.pending{background:rgba(242,162,12,.18);color:#ffd06c}
+html[data-theme="dark"] .status.revise{background:rgba(130,150,255,.18);color:#a6b5ff}
+html[data-theme="dark"] .status.removed{background:rgba(224,75,85,.18);color:#ff858d}
+.maint-banner{background:#fdf0d3;border:1px solid #f0d48a;color:#6b4400;padding:10px 14px;border-radius:10px;margin:0 0 18px;font-size:13px;font-weight:500}
+html[data-theme="dark"] .maint-banner{background:rgba(242,162,12,.14);border-color:rgba(242,162,12,.45);color:#ffd06c}
+.role-switch+.role-switch{margin-top:8px}

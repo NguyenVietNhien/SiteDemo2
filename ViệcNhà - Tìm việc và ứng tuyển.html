@@ -271,6 +271,26 @@ footer{border-top:1px solid var(--line);padding:24px 0;color:var(--muted);font-s
     </div>
   </form>
 </dialog>
+<dialog id="repDlg">
+  <form class="apply" id="repForm" method="dialog">
+    <h2 id="repTitle">Báo cáo tin tuyển dụng</h2>
+    <label>Lý do báo cáo
+      <select name="reason" required>
+        <option value="Yêu cầu đặt cọc hoặc thu phí ứng viên">Yêu cầu đặt cọc hoặc thu phí ứng viên</option>
+        <option value="Mức lương hoặc mô tả không đúng sự thật">Mức lương hoặc mô tả không đúng sự thật</option>
+        <option value="Nội dung phân biệt đối xử hoặc không phù hợp">Nội dung phân biệt đối xử hoặc không phù hợp</option>
+        <option value="Tin trùng lặp hoặc spam">Tin trùng lặp hoặc spam</option>
+      </select>
+    </label>
+    <label>Mô tả thêm <span class="hint">Không bắt buộc</span>
+      <textarea name="note" placeholder="Cung cấp thêm thông tin để quản trị viên xem xét nhanh hơn"></textarea>
+    </label>
+    <div class="end">
+      <button type="button" class="btn ghost sm" id="repCancel">Đóng</button>
+      <button type="submit" class="btn alt sm">Gửi báo cáo</button>
+    </div>
+  </form>
+</dialog>
 <div class="toast" id="toast" role="status"></div>
 
 <script src="assets/recruitment-store.js"></script>
@@ -325,13 +345,15 @@ function detail(j){
   return '<h2>'+j.t+'</h2><div class="co">'+j.c+' · '+j.l+'</div>'+
   '<ul class="meta"><li class="pay">'+pay(j)+'</li><li>'+j.ty+'</li><li>'+j.lv+'</li></ul>'+
   '<div class="acts"><button class="btn sm alt" data-apply="'+j.id+'"'+(done?' disabled':'')+'>'+(done?'Đã ứng tuyển':'Ứng tuyển ngay')+'</button>'+
-  '<button class="btn sm ghost" data-save="'+j.id+'" aria-pressed="'+(!!saved[j.id])+'">'+(saved[j.id]?'Bỏ lưu':'Lưu việc')+'</button></div>'+
+  '<button class="btn sm ghost" data-save="'+j.id+'" aria-pressed="'+(!!saved[j.id])+'">'+(saved[j.id]?'Bỏ lưu':'Lưu việc')+'</button>'+
+  '<button class="btn sm ghost" data-report="'+j.id+'" style="margin-left:auto">Báo cáo tin</button></div>'+
   '<h4>Mô tả công việc</h4><p>'+j.about+'</p><h4>Yêu cầu</h4><ul>'+j.req.map(function(x){return '<li>'+x+'</li>'}).join("")+'</ul>'+
   '<h4>Quyền lợi</h4><ul>'+j.ben.map(function(x){return '<li>'+x+'</li>'}).join("")+'</ul>'+
   '<h4>Kỹ năng</h4><ul class="meta" style="padding:0">'+j.tags.map(function(x){return '<li>'+x+'</li>'}).join("")+'</ul>';
 }
 function appRow(a){
   var j=JOBS.filter(function(x){return x.id===a.id})[0];
+  if(!j)return "";
   return '<div class="app"><div><strong>'+j.t+'</strong><div class="co">'+j.c+' · Nộp ngày '+a.date+'</div></div><span class="status ok">'+STEPS[a.step]+'</span>'+
   '<ol class="steps">'+STEPS.map(function(s,i){return '<li class="'+(i<=a.step?'on':'')+'">'+s+'</li>'}).join("")+'</ol></div>';
 }
@@ -452,6 +474,76 @@ render();
   if(!window.MachViec)return;
   var D=window.MachViec, shared=D.getJobs();
   document.documentElement.dataset.theme=D.getPrefs().theme;
+  function renderMaint(){
+    var main=document.querySelector("main"), old=document.getElementById("maintBanner");
+    if(old)old.remove();
+    if(D.getAdminSettings&&D.getAdminSettings().maint&&main){
+      var b=document.createElement("div"); b.id="maintBanner";
+      b.style.cssText="background:#fdf0d3;border:1px solid #f0d48a;color:#6b4400;padding:10px 14px;border-radius:10px;margin-bottom:18px;font-size:.92rem;font-weight:500";
+      b.setAttribute("role","status");
+      b.textContent="Hệ thống đang trong thời gian bảo trì định kỳ. Một số tin mới hoặc thao tác có thể cập nhật chậm hơn bình thường.";
+      main.prepend(b);
+    }
+  }
+  renderMaint();
+  function syncCategories(){
+    if(!D.getAdminCategories)return;
+    var locSel=document.getElementById("loc");
+    (D.getAdminCategories().loc||[]).forEach(function(it){
+      if(locSel&&it[0]&&!Array.prototype.some.call(locSel.options,function(o){return o.value===it[0]})){locSel.add(new Option(it[0],it[0]));}
+    });
+  }
+  function syncSharedJobs(){
+    shared=D.getJobs();
+    var publicJobs=shared.filter(function(j){return j.status==="open"});
+    var openMap={};
+    publicJobs.forEach(function(j){
+      openMap[String(j.id)]=j;
+      [["#cat",j.department],["#loc",j.location],["select[name='level']",j.level],["select[name='type']",j.type]].forEach(function(pair){
+        var select=document.querySelector(pair[0]);
+        if(select&&pair[1]&&!Array.prototype.some.call(select.options,function(option){return option.value===pair[1]})){select.add(new Option(pair[1],pair[1]));}
+      });
+    });
+    for(var i=JOBS.length-1;i>=0;i--){
+      if(JOBS[i]._shared&&!openMap[String(JOBS[i].id)])JOBS.splice(i,1);
+    }
+    publicJobs.forEach(function(j){
+      var mapped={id:Number(j.id),_shared:true,t:j.title,c:j.company?(j.company+" · "+j.department):("Mạch Việc · "+j.department),l:j.location,cat:j.department,ty:j.type,lv:j.level,min:j.salaryMin,max:j.salaryMax,d:0,tags:j.skills||[],about:j.description,req:String(j.requirements||"").split(/[\n.]+/).filter(Boolean),ben:String(j.benefits||"").split(/[\n.]+/).filter(Boolean)};
+      var idx=JOBS.findIndex(function(x){return String(x.id)===String(j.id)});
+      if(idx>=0){if(JOBS[idx]._shared)JOBS[idx]=mapped;}
+      else JOBS.push(mapped);
+    });
+  }
+  syncCategories();
+  var reportingJob=null;
+  document.addEventListener("click",function(e){
+    var repBtn=e.target.closest("[data-report]");
+    if(!repBtn)return;
+    var jid=+repBtn.dataset.report;
+    reportingJob=JOBS.filter(function(x){return x.id===jid})[0];
+    if(!reportingJob)return;
+    document.getElementById("repTitle").textContent="Báo cáo: "+reportingJob.t;
+    document.getElementById("repDlg").showModal();
+  });
+  document.getElementById("repCancel").onclick=function(){document.getElementById("repDlg").close();};
+  document.getElementById("repForm").addEventListener("submit",function(e){
+    e.preventDefault();
+    if(!reportingJob||!D.addCommunityReport)return;
+    var f=e.target, s=D.getSession?D.getSession():null;
+    var reason=f.elements.reason.value+(f.elements.note.value.trim()?" ("+f.elements.note.value.trim()+")":"");
+    D.addCommunityReport({
+      type:"job",
+      tid:reportingJob.id,
+      sharedJobId:shared.some(function(x){return Number(x.id)===reportingJob.id})?reportingJob.id:null,
+      targetName:reportingJob.t,
+      reason:reason,
+      by:(s&&s.name)?s.name+" (ứng viên)":"Ứng viên ẩn danh",
+      sev:/đặt cọc|thu phí/i.test(reason)?"high":"med"
+    });
+    document.getElementById("repDlg").close();
+    f.reset();
+    toast("Đã gửi báo cáo tới quản trị viên. Cảm ơn bạn đã phản hồi.");
+  });
   var switchLink=document.getElementById("recruiterLink");
   if(switchLink&&D.getPrefs().language==="en")switchLink.textContent="Recruiter workspace ↗";
   /* Khu vực tài khoản: chip + Đăng xuất khi có phiên, nút Đăng nhập khi chưa */
@@ -470,15 +562,11 @@ render();
     var b=e.target.closest("[data-logout]");
     if(b){D.clearSession();location.href="login.html";}
   });
-  var publicJobs=shared.filter(function(j){return j.status==="open"});
-  publicJobs.forEach(function(j){
-    [["#cat",j.department],["#loc",j.location],["select[name='level']",j.level],["select[name='type']",j.type]].forEach(function(pair){
-      var select=document.querySelector(pair[0]);
-      if(select&&pair[1]&&!Array.prototype.some.call(select.options,function(option){return option.value===pair[1]})){select.add(new Option(pair[1],pair[1]));}
-    });
-  });
-  publicJobs.filter(function(j){return !JOBS.some(function(x){return String(x.id)===String(j.id)})}).forEach(function(j){
-    JOBS.push({id:Number(j.id),t:j.title,c:"Mạch Việc · "+j.department,l:j.location,cat:j.department,ty:j.type,lv:j.level,min:j.salaryMin,max:j.salaryMax,d:0,tags:j.skills||[],about:j.description,req:String(j.requirements||"").split(/[\n.]+/).filter(Boolean),ben:String(j.benefits||"").split(/[\n.]+/).filter(Boolean)});
+  syncSharedJobs();
+  window.addEventListener("storage",function(ev){
+    if(ev.key==="mach-viec.preferences.v1"){document.documentElement.dataset.theme=D.getPrefs().theme;}
+    if(ev.key==="mach-viec.admin.v1"){renderMaint();syncCategories();}
+    if(ev.key==="mach-viec.recruitment.v1"){syncSharedJobs();render();}
   });
   D.getApplications().forEach(function(a){
     var id=Number(a.jobId); if(!JOBS.some(function(j){return j.id===id})||apps.some(function(item){return item.id===id}))return;

@@ -1,0 +1,1444 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mạch Việc – Quản trị hệ thống</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600&family=Bricolage+Grotesque:opsz,wght@12..96,500..700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --paper:#F3F5F8; --surface:#FFFFFF; --ink:#0F1B2D; --navy:#0B1F3A;
+  --cobalt:#3355FF; --teal:#14A89A; --amber:#F2A20C; --rose:#E04B55;
+  --muted:#5B6B80; --line:#DCE2EA; --soft:#E9EDF3; --hover:#F8FAFC;
+  --ok-bg:#D9F3EF; --ok-ink:#0B5E55;
+  --wait-bg:#FDF0D3; --wait-ink:#7A4E00;
+  --bad-bg:#FBE4E6; --bad-ink:#8E232C;
+  --info-bg:#E6EBFF; --info-ink:#1B2F9E;
+  --mute-bg:#E9EDF3; --mute-ink:#4A5A6E;
+  --good-txt:#0B7F73; --bad-txt:#B4232E; --warn-txt:#9A6200;
+  --insight-bg:#E3F5F2;
+  --body:'Be Vietnam Pro','Segoe UI',system-ui,sans-serif;
+  --display:'Bricolage Grotesque','Be Vietnam Pro','Segoe UI',system-ui,sans-serif;
+  color-scheme:light;
+}
+html[data-theme="dark"]{
+  --paper:#101722; --surface:#182231; --ink:#E8EEF7; --navy:#0B1F3A;
+  --cobalt:#8296FF; --teal:#4CC9B5; --amber:#FFD06C; --rose:#FF858D;
+  --muted:#9BAAC0; --line:#2B394B; --soft:#243247; --hover:#1E2A3C;
+  --ok-bg:rgba(76,201,181,.18); --ok-ink:#6BE2CE;
+  --wait-bg:rgba(255,208,108,.18); --wait-ink:#FFD06C;
+  --bad-bg:rgba(255,133,141,.18); --bad-ink:#FF9BA2;
+  --info-bg:rgba(130,150,255,.18); --info-ink:#B3C0FF;
+  --mute-bg:#243247; --mute-ink:#A7B6CB;
+  --good-txt:#4CC9B5; --bad-txt:#FF858D; --warn-txt:#FFD06C;
+  --insight-bg:rgba(76,201,181,.14);
+  color-scheme:dark;
+}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+html{-webkit-text-size-adjust:100%;background:var(--paper)}
+body{margin:0;background:var(--paper);color:var(--ink);font:400 14.5px/1.55 var(--body);font-variant-numeric:tabular-nums}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:2px solid var(--cobalt);outline-offset:2px}
+main:focus{outline:none}
+.skip{position:absolute;left:-999px;top:8px;background:var(--surface);padding:8px 12px;border-radius:8px;z-index:100}
+.skip:focus{left:8px}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+
+/* ---------- khung ---------- */
+.app{display:grid;grid-template-columns:244px minmax(0,1fr);min-height:100vh}
+.side{position:sticky;top:0;height:100vh;overflow-y:auto;background:var(--navy);color:#fff;padding:24px 14px 18px;display:flex;flex-direction:column}
+.side :focus-visible{outline-color:#9DB0FF}
+.brand{display:flex;align-items:center;gap:10px;font:700 21px/1 var(--display);letter-spacing:-.01em;padding:0 8px 14px}
+.brand svg{flex:none}
+.brand .pill{margin-left:auto;font:600 11.5px var(--body);letter-spacing:0;background:rgba(111,139,255,.22);color:#C7D2FF;padding:3px 9px;border-radius:10px}
+.nav{display:flex;flex-direction:column;gap:2px}
+.nav .grp{margin:18px 0 4px;padding:0 12px;font-size:12.5px;color:rgba(255,255,255,.5);font-weight:500}
+.nav a{display:flex;align-items:center;gap:12px;padding:9px 12px;border-radius:8px;color:rgba(255,255,255,.76);text-decoration:none;font-weight:500}
+.nav a:hover{background:rgba(255,255,255,.08);color:#fff}
+.nav a[aria-current="page"]{background:rgba(111,139,255,.2);color:#fff;box-shadow:inset 3px 0 0 #6F8BFF}
+.nav svg{width:18px;height:18px;flex:none;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.nav .cnt{margin-left:auto;background:#E04B55;color:#fff;font-size:11.5px;font-weight:600;min-width:20px;padding:1px 6px;border-radius:10px;text-align:center}
+.side-links{margin-top:auto;display:grid;gap:8px;padding-top:16px}
+.role-switch{display:grid;gap:2px;padding:10px 12px;border:1px solid rgba(255,255,255,.18);border-radius:9px;text-decoration:none;color:#fff}
+.role-switch:hover{background:rgba(255,255,255,.07)}
+.role-switch strong{font-size:12.5px}.role-switch span{font-size:11.5px;color:rgba(255,255,255,.6)}
+.me{display:flex;align-items:center;gap:10px;padding-top:14px;margin-top:14px;border-top:1px solid rgba(255,255,255,.14)}
+.avatar{width:36px;height:36px;border-radius:50%;background:#2A4A7D;color:#fff;display:grid;place-items:center;font-weight:600;flex:none}
+.me b{display:block;font-weight:600;line-height:1.2}
+.me span{font-size:12.5px;color:rgba(255,255,255,.6)}
+.side-act{margin-left:auto;border:1px solid rgba(255,255,255,.22);background:transparent;color:#fff;border-radius:7px;padding:5px 8px;font-size:11.5px;font-weight:600;white-space:nowrap}
+.side-act:hover{background:rgba(255,255,255,.1)}
+
+main{min-width:0;padding:30px 40px 56px}
+.top{display:flex;justify-content:space-between;align-items:flex-end;gap:24px;flex-wrap:wrap;margin-bottom:26px}
+.top h1{margin:0;font:700 31px/1.15 var(--display);letter-spacing:-.02em}
+.top p{margin:6px 0 0;color:var(--muted);max-width:62ch}
+.tools{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.search input,.select,.fld input,.fld select,.fld textarea,.inline input{border:1px solid var(--line);background:var(--surface);border-radius:8px;padding:9px 12px;min-height:40px}
+.search input{width:min(290px,100%)}
+.select{font-weight:500}
+.btn{border:1px solid transparent;background:var(--cobalt);color:#fff;border-radius:8px;padding:9px 16px;font-weight:600;text-decoration:none;display:inline-block}
+.btn:hover{filter:brightness(.94)}
+.btn.sm{padding:6px 12px;font-size:13px}
+.btn.ghost{background:transparent;color:var(--ink);border-color:var(--line)}
+.btn.ghost:hover{background:var(--soft)}
+.btn.ghost.dg{color:var(--bad-txt);border-color:var(--bad-bg)}
+.btn.ghost.dg:hover{background:var(--bad-bg)}
+.btn.danger{background:var(--rose);color:#fff}.btn.danger:hover{filter:brightness(.92)}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+.banner{background:var(--wait-bg);border:1px solid var(--amber);color:var(--wait-ink);padding:10px 14px;border-radius:8px;margin-bottom:20px;font-weight:500}
+.note.good{color:var(--good-txt)}.note.bad{color:var(--bad-txt)}.note.warn{color:var(--warn-txt)}
+.m{display:block;font-size:12.5px;color:var(--muted)}
+
+/* ---------- hàng chờ ---------- */
+.queue{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));border-top:2px solid var(--ink);border-bottom:1px solid var(--line);background:var(--surface)}
+.q{padding:20px 22px 20px;border-left:1px solid var(--line);display:flex;flex-direction:column}
+.q:first-child{border-left:0}
+.q h2{margin:0;font:500 13.5px/1.4 var(--body);color:var(--muted)}
+.q .big{font:700 54px/1.05 var(--display);letter-spacing:-.03em;margin:6px 0 12px}
+.sla{position:relative;height:8px;background:var(--soft);border-radius:4px}
+.sla::after{content:"";position:absolute;right:0;top:-4px;bottom:-4px;border-right:2px solid var(--ink);opacity:.45}
+.sla i{display:block;height:100%;border-radius:4px;background:var(--teal);transform-origin:left}
+.sla.warn i{background:var(--amber)}.sla.over i{background:var(--rose)}
+.sla.anim i{animation:fill 1.1s cubic-bezier(.2,.7,.2,1) .1s both}
+@keyframes fill{from{transform:scaleX(0)}to{transform:scaleX(1)}}
+.q .note{font-size:12.5px;font-weight:500;margin:10px 0 14px}
+.q .btn{align-self:flex-start;margin-top:auto}
+
+/* ---------- khối nội dung ---------- */
+.block{margin-top:44px}
+.row{display:grid;gap:48px;align-items:start}
+.r-a{grid-template-columns:minmax(0,1.7fr) minmax(0,1fr)}
+.r-b{grid-template-columns:minmax(0,1.9fr) minmax(0,1fr)}
+.block h2,.h2{margin:0;font:600 20px/1.25 var(--display);letter-spacing:-.01em}
+.sub{margin:3px 0 16px;color:var(--muted);font-size:13.5px}
+.kpis{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));border-top:1px solid var(--line);border-bottom:1px solid var(--line);margin-top:44px}
+.kpi{padding:18px 22px;border-left:1px solid var(--line)}
+.kpi:first-child{border-left:0;padding-left:0}
+.kpi dt{color:var(--muted);font-weight:500;font-size:13.5px}
+.kpi dd{margin:0}
+.kpi .num{display:block;font:700 34px/1.1 var(--display);letter-spacing:-.02em;margin:4px 0 2px}
+.kpi .num small{font:500 15px var(--body);color:var(--muted);letter-spacing:0;margin-left:4px}
+.kpi .note{font-size:12.5px;font-weight:500;color:var(--muted)}
+.kpi .note.good{color:var(--good-txt)}.kpi .note.warn{color:var(--warn-txt)}
+
+.work{list-style:none;margin:0;padding:0}
+.work li{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px 18px;align-items:center;padding:13px 0;border-top:1px solid var(--line)}
+.work li:first-child{border-top:0}
+.work .ti{font-weight:600}
+.work .m{margin-top:1px}
+.tagk{display:inline-block;font-size:12px;font-weight:600;padding:1px 9px;border-radius:9px;margin-right:8px;vertical-align:1px;white-space:nowrap}
+.k-emp{background:var(--info-bg);color:var(--info-ink)}.k-job{background:var(--ok-bg);color:var(--ok-ink)}.k-rep{background:var(--bad-bg);color:var(--bad-ink)}.k-cand{background:var(--wait-bg);color:var(--wait-ink)}
+.work .rt{display:flex;align-items:center;gap:8px;flex-wrap:wrap;justify-content:flex-end}
+.work .wait{font-size:12.5px;font-weight:600;margin-right:6px;white-space:nowrap}
+.work .wait.over{color:var(--bad-txt)}.work .wait.warn{color:var(--warn-txt)}
+
+.health{list-style:none;margin:0;padding:0}
+.health li{display:grid;grid-template-columns:10px minmax(0,1fr) auto;gap:2px 12px;align-items:baseline;padding:10px 0;border-top:1px solid var(--line)}
+.health li:first-child{border-top:0}
+.dot{width:9px;height:9px;border-radius:50%;background:var(--teal);align-self:center}
+.dot.slow{background:var(--amber)}
+.health b{font-weight:600}
+.health .stt{font-size:12.5px;font-weight:600;color:var(--good-txt)}.health .stt.slow{color:var(--warn-txt)}
+
+.legend,.chips{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 12px}
+.chip{border:1px solid var(--line);background:var(--surface);border-radius:18px;padding:5px 13px;font-size:13px;font-weight:500}
+.chip small{color:var(--muted);margin-left:6px;font-size:12px}
+.chip[aria-pressed="true"]{background:var(--ink);border-color:var(--ink);color:var(--paper)}
+.chip[aria-pressed="true"] small{color:var(--paper);opacity:.78}
+.chart{position:relative}
+.chart svg{display:block;width:100%;height:auto;touch-action:pan-y}
+.tip{position:absolute;pointer-events:none;background:var(--ink);color:var(--paper);border-radius:8px;padding:8px 11px;font-size:12.5px;line-height:1.45;white-space:nowrap;transform:translate(-50%,-100%);opacity:0;transition:opacity .12s}
+.tip b{display:block;font-weight:600;margin-bottom:2px}
+.tip span{display:flex;align-items:center;gap:6px}
+.tip i{width:8px;height:8px;border-radius:50%}
+.ax{font:400 11.5px var(--body);fill:var(--muted)}
+.mix{display:flex;height:12px;border-radius:6px;overflow:hidden;gap:2px;margin:6px 0 16px}
+.mix i{display:block;height:100%}
+.mixl{list-style:none;margin:0;padding:0;display:grid;gap:11px}
+.mixl li{display:grid;grid-template-columns:12px minmax(0,1fr) auto;gap:10px;align-items:center}
+.mixl i{width:10px;height:10px;border-radius:3px}
+.mixl span.v{font-weight:600}
+.mixl small{color:var(--muted);font-weight:400;margin-left:6px}
+.insight{margin:18px 0 0;padding:12px 14px;border-left:3px solid var(--teal);background:var(--insight-bg);font-size:13.5px;border-radius:0 8px 8px 0}
+.feed{list-style:none;margin:0;padding:0}
+.feed li{display:grid;grid-template-columns:130px minmax(0,1fr);gap:14px;padding:10px 0;border-top:1px solid var(--line);font-size:13.5px}
+.feed li:first-child{border-top:0}
+.feed time{color:var(--muted)}
+
+/* ---------- bảng ---------- */
+.tbl-wrap{overflow-x:auto;background:var(--surface);border:1px solid var(--line);border-radius:10px}
+table{width:100%;min-width:860px;border-collapse:collapse}
+th{padding:11px 14px;text-align:left;font-weight:500;font-size:12.5px;color:var(--muted);border-bottom:1px solid var(--line);white-space:nowrap;background:var(--surface)}
+td{padding:12px 14px;border-bottom:1px solid var(--soft);vertical-align:middle}
+tr:last-child td{border-bottom:0}
+tr.rowlink{cursor:pointer}
+tr.rowlink:hover td{background:var(--hover)}
+.ck{width:40px;padding-right:0}
+input[type=checkbox]{width:17px;height:17px;accent-color:var(--cobalt)}
+.who{display:flex;align-items:center;gap:12px;min-width:220px}
+.av{width:36px;height:36px;border-radius:50%;display:grid;place-items:center;font:600 13px var(--body);flex:none}
+.av.sq{border-radius:9px}
+.link{background:none;border:0;padding:0;font-weight:600;text-align:left;display:block;color:var(--ink)}
+.link:hover{color:var(--cobalt);text-decoration:underline}
+.st{display:inline-block;padding:2px 10px;border-radius:11px;font-size:12.5px;font-weight:600;white-space:nowrap}
+.st.ok{background:var(--ok-bg);color:var(--ok-ink)}.st.wait{background:var(--wait-bg);color:var(--wait-ink)}.st.bad{background:var(--bad-bg);color:var(--bad-ink)}
+.st.mute{background:var(--mute-bg);color:var(--mute-ink)}.st.info{background:var(--info-bg);color:var(--info-ink)}
+.meter{height:6px;width:92px;background:var(--soft);border-radius:3px;overflow:hidden;margin-top:6px}
+.meter i{display:block;height:100%;background:var(--cobalt);border-radius:3px}
+.sev{font-weight:600;font-size:13px;white-space:nowrap}
+.sev::before{content:"";display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:7px;background:#7B8BA1}
+.sev.high::before{background:var(--rose)}.sev.med::before{background:var(--amber)}
+.flag{display:inline-block;font-size:12px;font-weight:600;padding:1px 8px;border-radius:9px;background:var(--wait-bg);color:var(--wait-ink);margin:0 6px 4px 0}
+.flag.bad{background:var(--bad-bg);color:var(--bad-ink)}
+.empty{padding:34px 26px;text-align:center;color:var(--muted)}
+.empty .btn{margin-top:10px}
+.bulk{display:flex;align-items:center;gap:10px;flex-wrap:wrap;background:var(--navy);color:#fff;border-radius:10px;padding:9px 14px;margin:0 0 10px}
+.bulk .btn.ghost{color:#fff;border-color:rgba(255,255,255,.3)}.bulk .btn.ghost:hover{background:rgba(255,255,255,.1)}
+.pager{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-top:12px;color:var(--muted);font-size:13px}
+.pager span:last-child{display:flex;gap:8px}
+
+/* gói dịch vụ */
+.plans{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));border-top:2px solid var(--ink);border-bottom:1px solid var(--line);background:var(--surface)}
+.pl{padding:18px 22px 20px;border-left:1px solid var(--line)}
+.pl:first-child{border-left:0}
+.pl h3{margin:0;font:600 18px var(--display)}
+.pl .price{font:700 26px/1.2 var(--display);letter-spacing:-.02em;margin:6px 0 10px}
+.pl .price small{font:500 13px var(--body);color:var(--muted);letter-spacing:0}
+.pl ul{margin:0 0 14px;padding-left:18px;color:var(--muted);font-size:13.5px}
+.pl .cnt2{font-weight:600;margin-bottom:12px}
+
+/* danh mục, phân quyền, cấu hình */
+.cats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:40px;align-items:start}
+.catlist{list-style:none;margin:0 0 12px;padding:0;border-top:2px solid var(--ink)}
+.catlist li{display:grid;grid-template-columns:minmax(0,1fr) auto 32px;gap:10px;align-items:center;padding:8px 0;border-bottom:1px solid var(--line)}
+.catlist small{color:var(--muted)}
+.x-btn{width:28px;height:28px;border-radius:7px;border:0;background:transparent;color:var(--muted);font-size:18px;line-height:1}
+.x-btn:hover{background:var(--bad-bg);color:var(--bad-txt)}
+.inline{display:flex;gap:8px}.inline input{flex:1;min-width:0}
+.mx td,.mx th{text-align:center}.mx td:first-child,.mx th:first-child{text-align:left}
+.set{max-width:820px}
+.set h2{margin-top:36px}
+.set-row{display:grid;grid-template-columns:minmax(0,1fr) minmax(190px,280px);gap:18px;align-items:center;padding:14px 0;border-top:1px solid var(--line)}
+.set h2+.set-row{border-top:2px solid var(--ink);margin-top:10px}
+.set-row b{font-weight:600}
+.set-row .ctl{display:flex;justify-content:flex-end}
+.set-row .ctl .select,.set-row .ctl input,.set-row .ctl textarea{width:100%;border:1px solid var(--line);background:var(--surface);border-radius:8px;padding:9px 12px;min-height:40px}
+.sw{position:relative;width:42px;height:24px;border-radius:12px;border:0;background:#7B8BA1;flex:none;padding:0;transition:background .15s}
+.sw span{position:absolute;top:3px;left:3px;width:18px;height:18px;border-radius:50%;background:#fff;transition:transform .15s}
+.sw[aria-checked="true"]{background:var(--teal)}
+.sw[aria-checked="true"] span{transform:translateX(18px)}
+.savebar{position:sticky;bottom:0;display:flex;align-items:center;gap:10px;justify-content:flex-end;background:var(--paper);border-top:1px solid var(--line);padding:14px 0;margin-top:30px}
+.savebar span{margin-right:auto;color:var(--muted);font-weight:500}.savebar span.on{color:var(--warn-txt)}
+
+/* ngăn chi tiết */
+.scrim{position:fixed;inset:0;background:rgba(11,31,58,.45);z-index:40;opacity:0;transition:opacity .2s}
+.scrim.open{opacity:1}
+.drawer{position:fixed;top:0;right:0;bottom:0;width:min(500px,100%);background:var(--surface);z-index:50;box-shadow:-12px 0 40px rgba(11,31,58,.24);display:flex;flex-direction:column;transform:translateX(100%);transition:transform .24s cubic-bezier(.2,.7,.2,1)}
+.drawer.open{transform:none}
+.dr-head{display:flex;justify-content:space-between;align-items:center;padding:16px 22px;border-bottom:1px solid var(--line)}
+.dr-close{width:34px;height:34px;border-radius:8px;border:1px solid var(--line);background:transparent;font-size:20px;line-height:1}
+.dr-close:hover{background:var(--soft)}
+.dr-body{flex:1;overflow-y:auto;padding:20px 22px 28px}
+.dr-body h3{margin:0 0 2px;font:600 22px/1.25 var(--display);letter-spacing:-.01em}
+.dr-body h4{margin:24px 0 8px;font:600 15px var(--display)}
+.dr-body .when{color:var(--muted);margin:0 0 16px}
+.dr-body dl{margin:0;display:grid;grid-template-columns:130px 1fr;gap:8px 14px;font-size:13.5px}
+.dr-body dt{color:var(--muted)}.dr-body dd{margin:0}
+.dr-foot{display:flex;gap:8px;flex-wrap:wrap;padding:14px 22px;border-top:1px solid var(--line);background:var(--surface)}
+.checks{list-style:none;margin:0;padding:0}
+.checks li{display:flex;gap:10px;align-items:flex-start;padding:7px 0;font-size:13.5px}
+.checks svg{width:18px;height:18px;flex-none;margin-top:1px;fill:none;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+.checks .y svg{stroke:var(--teal)}.checks .n svg{stroke:var(--amber)}
+.checks em{font-style:normal;font-weight:600;margin-left:auto;white-space:nowrap;font-size:12.5px}
+.checks .y em{color:var(--good-txt)}.checks .n em{color:var(--warn-txt)}
+.mini{list-style:none;margin:0;padding:0}
+.mini li{display:flex;justify-content:space-between;gap:12px;align-items:center;padding:8px 0;border-top:1px solid var(--line);font-size:13.5px}
+.mini li:first-child{border-top:0}
+.mini .link{font-weight:500}
+.flagbox{background:var(--wait-bg);border-left:3px solid var(--amber);padding:10px 14px;border-radius:0 8px 8px 0;margin:0 0 16px;font-size:13.5px}
+.flagbox.bad{background:var(--bad-bg);border-color:var(--rose)}
+.flagbox ul{margin:4px 0 0;padding-left:18px}
+.note-box{background:var(--soft);border-radius:8px;padding:10px 12px;font-size:13px;color:var(--muted);margin-top:14px}
+.desc{margin:0;color:var(--ink);opacity:.88}
+
+dialog{border:0;border-radius:12px;padding:0;width:min(470px,calc(100% - 32px));color:var(--ink);background:var(--surface);box-shadow:0 20px 60px rgba(11,31,58,.35)}
+dialog::backdrop{background:rgba(11,31,58,.55)}
+#dlg-form{padding:24px}
+#dlg-form h3{margin:0 0 6px;font:600 20px/1.3 var(--display)}
+.dtext{margin:0 0 16px;color:var(--muted)}
+.fld{display:grid;gap:5px;margin:0 0 14px;font-weight:500;font-size:13.5px}
+.fld input,.fld select,.fld textarea{width:100%;font-weight:400}
+.dfoot{display:flex;justify-content:flex-end;gap:10px;margin-top:20px}
+.toasts{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);display:grid;gap:8px;z-index:80;pointer-events:none;width:max-content;max-width:calc(100% - 32px)}
+.toast{background:var(--ink);color:var(--paper);padding:11px 16px;border-radius:9px;font-size:13.5px;box-shadow:0 8px 24px rgba(0,0,0,.25);animation:tin .2s ease-out}
+@keyframes tin{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+footer{margin-top:48px;color:var(--muted);font-size:12.5px}
+
+/* ---------- màn hình nhỏ ---------- */
+@media (max-width:1180px){
+  .r-a,.r-b{grid-template-columns:minmax(0,1fr);gap:36px}
+  .queue{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .q:nth-child(odd){border-left:0}.q:nth-child(n+3){border-top:1px solid var(--line)}
+  .kpis{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .kpi{border-left:0;padding-left:0;border-bottom:1px solid var(--line)}
+  .kpi:nth-child(even){padding-left:22px;border-left:1px solid var(--line)}
+  .cats{grid-template-columns:minmax(0,1fr);gap:32px}
+}
+@media (max-width:860px){
+  .app{grid-template-columns:minmax(0,1fr)}
+  .side{position:static;height:auto;flex-direction:row;align-items:center;gap:14px;padding:12px 16px;overflow-x:auto;overflow-y:hidden}
+  .brand{padding:0}.brand .pill{display:none}
+  .nav{flex-direction:row}.nav a{white-space:nowrap}.nav .grp{display:none}
+  .side-links,.me{display:none}
+  main{padding:24px 16px 48px}
+  .plans{grid-template-columns:minmax(0,1fr)}.pl{border-left:0;border-top:1px solid var(--line)}.pl:first-child{border-top:0}
+  .set-row{grid-template-columns:minmax(0,1fr)}.set-row .ctl{justify-content:flex-start}
+}
+@media (max-width:520px){
+  .queue,.kpis{grid-template-columns:minmax(0,1fr)}
+  .q,.q:nth-child(odd){border-left:0;border-top:1px solid var(--line)}.q:first-child{border-top:0}
+  .kpi,.kpi:nth-child(even){border-left:0;padding-left:0}
+  .top h1{font-size:26px}
+  .feed li{grid-template-columns:minmax(0,1fr);gap:0}
+  .work li{grid-template-columns:minmax(0,1fr)}.work .rt{justify-content:flex-start}
+  .dr-body dl{grid-template-columns:minmax(0,1fr);gap:0}.dr-body dd{margin-bottom:8px}
+}
+@media (prefers-reduced-motion:reduce){
+  .sla.anim i,.toast{animation:none}
+  .drawer,.scrim,.tip,.sw,.sw span{transition:none}
+}
+</style>
+</head>
+<body>
+<a class="skip" href="#main">Chuyển đến nội dung chính</a>
+<div class="app">
+
+<aside class="side">
+  <div class="brand">
+    <svg width="28" height="28" viewBox="0 0 28 28" aria-hidden="true"><rect width="28" height="28" rx="8" fill="#1B3A6B"/><path d="M5 17c4 0 4-6 8-6s4 6 10 6" fill="none" stroke="#6F8BFF" stroke-width="2.6" stroke-linecap="round"/><circle cx="23" cy="17" r="2.2" fill="#3CCB8E"/></svg>
+    Mạch Việc
+    <span class="pill">Quản trị</span>
+  </div>
+  <nav class="nav" id="nav" aria-label="Điều hướng quản trị"></nav>
+  <div class="side-links">
+    <a class="role-switch" href="recruitment-dashboard.html"><strong>Giao diện nhà tuyển dụng</strong><span>Chuyển sang khu vực tuyển dụng</span></a>
+    <a class="role-switch" href="ViệcNhà - Tìm việc và ứng tuyển.html"><strong>Giao diện ứng viên (ViệcNhà)</strong><span>Xem trang tìm việc công khai</span></a>
+  </div>
+  <div class="me" id="admin-me">
+    <div class="avatar" aria-hidden="true">Q</div>
+    <div style="min-width:0"><b id="admin-name">Quân</b><span id="admin-role">Quản trị tối cao</span></div>
+    <button type="button" class="side-act" data-a="theme" title="Chuyển chế độ sáng / tối" aria-label="Chuyển chế độ sáng / tối">Sáng/Tối</button>
+    <button type="button" class="side-act" data-a="logout" title="Đăng xuất">Thoát</button>
+  </div>
+</aside>
+
+<main id="main" tabindex="-1">
+  <div id="view"></div>
+  <footer>Dữ liệu quản trị được lưu trên trình duyệt của bạn và đồng bộ trực tiếp với khu vực Nhà tuyển dụng (Mạch Việc) và Ứng viên (ViệcNhà).</footer>
+</main>
+</div>
+
+<div class="scrim" id="scrim" hidden></div>
+<aside class="drawer" id="drawer" role="dialog" aria-modal="true" aria-labelledby="dr-title" hidden>
+  <div class="dr-head"><div id="dr-tag"></div><button type="button" class="dr-close" data-a="close" aria-label="Đóng chi tiết">&times;</button></div>
+  <div class="dr-body" id="dr-body"></div>
+  <div class="dr-foot" id="dr-foot"></div>
+</aside>
+<dialog id="dlg" aria-labelledby="dlg-title"><form id="dlg-form"></form></dialog>
+<div class="toasts" id="toast" role="status" aria-live="polite"></div>
+
+<script src="assets/recruitment-store.js"></script>
+<script>
+const $=(s,r=document)=>r.querySelector(s), $$=(s,r=document)=>[...r.querySelectorAll(s)];
+const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const norm=s=>String(s||'').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/đ/g,'d');
+const num=n=>Number(n||0).toLocaleString('vi-VN');
+const vnd=n=>num(n)+' đ';
+const DAYS=['Chủ nhật','Thứ Hai','Thứ Ba','Thứ Tư','Thứ Năm','Thứ Sáu','Thứ Bảy'];
+const sum=a=>a.reduce((x,y)=>x+y,0);
+const MV=window.MachViec||null;
+
+/* =============== dữ liệu mẫu ban đầu =============== */
+const DEFAULT_PLAN={free:['Miễn phí',0],basic:['Cơ bản',1490000],pro:['Doanh nghiệp',4900000]};
+const DEFAULT_PLANCNT={free:842,basic:361,pro:81};
+const TL={job:'Tin tuyển dụng',emp:'Nhà tuyển dụng',cand:'Ứng viên'};
+
+const E=(id,n,s,ind,city,mst,who,plan,st,jobs,hires,joined,h,chk,mail)=>({id,n,s,ind,city,mst,who,mail:mail||('tuyendung@'+norm(s).replace(/[^a-z0-9]+/g,'')+'.example'),plan,st,jobs,hires,joined,h,chk});
+const DEFAULT_EMP=[
+ E(1,'Công ty TNHH Phần mềm Sao Biển','Sao Biển','Công nghệ thông tin','Hà Nội','0108123456','Trần Thu Hương','pro','verified',6,14,'12/03/2025',0,[1,1,1]),
+ E(2,'Cà Phê Nhà Rang','Nhà Rang','Thực phẩm và đồ uống','TP. Hồ Chí Minh','0316789012','Lê Bảo Ngọc','basic','verified',3,9,'04/06/2025',0,[1,1,1]),
+ E(3,'Công ty Vận tải Hải Âu','Hải Âu','Vận tải và kho bãi','Hải Phòng','0201456789','Đinh Văn Sáng','basic','pending',2,0,'18/11/2026',31,[1,1,0]),
+ E(4,'Tài chính Lục Bình','Lục Bình','Tài chính','TP. Hồ Chí Minh','0314567890','Võ Minh Châu','pro','verified',8,21,'21/01/2025',0,[1,1,1]),
+ E(5,'Trường Mầm non Mầm Xanh','Mầm Xanh','Giáo dục','Đà Nẵng','0402345678','Hồ Thị Thanh','free','verified',1,2,'09/09/2025',0,[1,1,1]),
+ E(6,'Thời trang Hoa Gạo','Hoa Gạo','Bán lẻ','TP. Hồ Chí Minh','0317001122','Ngô Phương Anh','free','pending',4,0,'19/11/2026',14,[1,0,0]),
+ E(7,'Xây dựng Núi Cốc','Núi Cốc','Xây dựng','Thái Nguyên','4600123456','Lương Văn Bình','basic','locked',5,3,'02/02/2026',0,[1,1,1]),
+ E(8,'Du lịch Biển Xanh','Biển Xanh','Du lịch','Nha Trang','4201998877','Cao Thị Hải','basic','verified',2,5,'15/04/2026',0,[1,1,1]),
+ E(9,'Tuyển dụng Nhanh 247','Nhanh 247','Dịch vụ nhân sự','Hà Nội','0109876543','Nguyễn Văn Tài','free','locked',7,0,'01/10/2026',0,[0,0,0]),
+ E(10,'Công nghệ Gió Đông','Gió Đông','Công nghệ thông tin','Cần Thơ','1801234567','Trương Quốc Việt','pro','verified',5,11,'28/05/2025',0,[1,1,1]),
+ E(11,'Nội thất Gỗ Việt Đà','Gỗ Việt Đà','Sản xuất','Bình Dương','3702345098','Phạm Thị Hạnh','basic','pending',3,0,'19/11/2026',9,[1,1,1]),
+ E(12,'Phòng khám An Phúc','An Phúc','Y tế','Huế','3301122334','Lê Hữu Phúc','free','verified',2,4,'23/07/2026',0,[1,1,1]),
+ E(13,'Truyền thông Đom Đóm','Đom Đóm','Marketing và truyền thông','Hà Nội','0106543210','Tạ Mỹ Linh','basic','verified',3,6,'11/08/2025',0,[1,1,1]),
+ E(14,'Nông sản Tây Bắc Xanh','Tây Bắc Xanh','Nông nghiệp','Sơn La','5500123987','Lò Văn Thành','free','pending',1,0,'17/11/2026',52,[0,1,0]),
+ E(15,'Dịch vụ Tiện Ích Việc Nhà','Tiện Ích','Dịch vụ nhân sự','Hà Nội','0110011223','Bùi Anh Dũng','free','verified',3,0,'02/11/2026',0,[1,0,1]),
+ E(16,'Công ty Mạch Việc','Mạch Việc','Công nghệ thông tin','Hà Nội','0109988776','Linh Nguyễn','pro','verified',4,14,'01/01/2025',0,[1,1,1],'ntd@demo.vn')
+];
+
+const C=(id,n,end,city,f,apps,last,st,pct,joined,h,mail)=>({id,n,mail:mail||(norm(n).replace(/\s+/g,'.')+'@mail.example'),phone:'09•• ••• '+end,city,f,apps,last,st,pct,joined,h:h||0});
+const DEFAULT_CAND=[
+ C(1,'Nguyễn Thị Lan','482','Hà Nội','Thiết kế',12,'Hôm nay','active',96,'14/05/2025'),
+ C(2,'Trần Quốc Bảo','117','Hà Nội','Công nghệ thông tin',9,'Hôm nay','active',92,'02/08/2025'),
+ C(3,'Phạm Minh Đức','903','TP. Hồ Chí Minh','Phân tích dữ liệu',15,'Hôm qua','active',88,'20/01/2025'),
+ C(4,'Lê Hoàng Anh','256','Đà Nẵng','Kiểm thử phần mềm',6,'Hôm qua','active',81,'11/03/2026'),
+ C(5,'Vũ Thu Hà','740','TP. Hồ Chí Minh','Kinh doanh',4,'3 ngày trước','active',70,'30/06/2026'),
+ C(6,'Đỗ Khánh Linh','318','Hà Nội','Thiết kế',8,'Hôm nay','active',100,'09/12/2025'),
+ C(7,'Bùi Mai Phương','665','Hà Nội','Kế toán',3,'5 ngày trước','active',64,'17/09/2026'),
+ C(8,'Ngô Thanh Tùng','091','Hải Phòng','Công nghệ thông tin',11,'Hôm qua','active',90,'25/02/2026'),
+ C(9,'Hoàng Gia Huy','572','Hà Nội','Công nghệ thông tin',7,'Hôm nay','active',85,'03/10/2026'),
+ C(10,'Đặng Ngọc Ánh','839','TP. Hồ Chí Minh','Thiết kế',5,'2 ngày trước','active',78,'28/08/2026'),
+ C(11,'Phan Văn Khải','204','Cần Thơ','Phân tích dữ liệu',2,'Hôm qua','unverified',45,'19/11/2026'),
+ C(12,'Nguyễn Hải Yến','367','Hà Nội','Nhân sự',5,'4 ngày trước','active',74,'12/06/2026'),
+ C(13,'Võ Thành Nam','958','Đà Nẵng','Kinh doanh',0,'Hôm nay','unverified',20,'20/11/2026'),
+ C(14,'Lý Bảo Châu','421','TP. Hồ Chí Minh','Marketing và truyền thông',10,'2 tuần trước','deletion',82,'08/04/2025',20),
+ C(15,'Tạ Đức Long','630','Hà Nội','Công nghệ thông tin',0,'6 ngày trước','locked',30,'14/11/2026'),
+ C(16,'Mai Phương Thảo','785','Huế','Y tế',3,'Hôm qua','active',68,'21/07/2026'),
+ C(17,'Chu Văn Thắng','142','Bình Dương','Sản xuất',1,'Hôm qua','unverified',38,'19/11/2026'),
+ C(18,'Trịnh Diệu Linh','596','Hà Nội','Marketing và truyền thông',6,'3 tuần trước','deletion',77,'02/02/2026',40),
+ C(19,'Nguyễn Văn Bình','309','Hà Nội','Công nghệ thông tin',2,'Hôm nay','active',84,'01/11/2026',0,'ungvien@demo.vn')
+];
+
+const J=(id,t,e,sal,city,st,at,h,fl,d,note)=>({id,t,e,sal,city,st,at,h,fl,d,note:note||''});
+const DEFAULT_JOBS=[
+ J(1,'Senior Frontend Engineer',1,'35–55 triệu','Hà Nội','live','12/11, 09:00',0,[],'Xây dựng giao diện cho nền tảng quản lý tài chính cá nhân bằng React và TypeScript. Yêu cầu ít nhất 4 năm kinh nghiệm.'),
+ J(2,'Nhân viên pha chế (Barista)',2,'9–12 triệu','TP. Hồ Chí Minh','live','10/11, 14:20',0,[],'Pha chế tại cửa hàng quận 3, làm việc theo ca. Được đào tạo công thức pha chế của quán.'),
+ J(3,'Nhân viên kinh doanh, thu nhập đến 50 triệu',9,'Đến 50 triệu','Hà Nội','removed','16/11, 08:15',0,['Yêu cầu đặt cọc','Mức lương bất thường'],'Không cần kinh nghiệm. Nộp 2 triệu đồng tiền đồng phục và đào tạo trước ngày nhận việc.','Yêu cầu ứng viên đặt cọc'),
+ J(4,'Chuyên viên phân tích tín dụng',4,'18–28 triệu','TP. Hồ Chí Minh','pending','20/11, 02:30',5,[],'Thẩm định hồ sơ vay doanh nghiệp nhỏ và lập báo cáo rủi ro hàng tháng. Ưu tiên ứng viên có chứng chỉ tài chính.'),
+ J(5,'Giáo viên tiếng Anh mầm non',5,'12–18 triệu','Đà Nẵng','live','05/11, 10:00',0,[],'Dạy tiếng Anh cho trẻ 3 đến 5 tuổi qua trò chơi và bài hát. Yêu cầu nữ, ngoại hình ưa nhìn.'),
+ J(6,'Nhân viên bán hàng cửa hàng',6,'8–11 triệu','TP. Hồ Chí Minh','pending','19/11, 17:40',14,['Nhà tuyển dụng chưa xác minh'],'Bán hàng và trưng bày sản phẩm tại cửa hàng quận 1. Làm việc 6 ngày mỗi tuần.'),
+ J(7,'Kỹ sư giám sát công trình',7,'20–30 triệu','Thái Nguyên','removed','08/11, 11:00',0,['Nhà tuyển dụng bị khóa'],'Giám sát thi công nhà xưởng và báo cáo tiến độ hàng tuần.','Nhà tuyển dụng bị khóa'),
+ J(8,'Điều hành tour nội địa',8,'12–16 triệu','Nha Trang','live','02/11, 16:45',0,[],'Lên lịch trình, làm việc với nhà xe và khách sạn, theo dõi đoàn trong suốt hành trình.'),
+ J(9,'Backend Engineer (Go)',10,'30–50 triệu','Cần Thơ','pending','20/11, 04:25',3,[],'Phát triển dịch vụ thanh toán bằng Go và PostgreSQL. Yêu cầu từ 3 năm kinh nghiệm.'),
+ J(10,'Cộng tác viên nhập liệu tại nhà',15,'15–30 triệu','Toàn quốc','live','19/11, 09:10',0,['Thu phí ứng viên'],'Làm việc tại nhà, không cần kinh nghiệm. Ứng viên nộp phí hồ sơ 300.000 đồng trước khi nhận việc.'),
+ J(11,'Thợ mộc chính',11,'12–18 triệu','Bình Dương','pending','19/11, 22:35',9,['Nhà tuyển dụng chưa xác minh'],'Gia công và lắp ráp nội thất gỗ tại xưởng. Ưu tiên người có 3 năm kinh nghiệm.'),
+ J(12,'Điều dưỡng viên',12,'10–14 triệu','Huế','live','18/11, 08:00',0,[],'Chăm sóc bệnh nhân, hỗ trợ bác sĩ khám và theo dõi sau điều trị. Cần chứng chỉ hành nghề.'),
+ J(13,'Content Creator',13,'14–20 triệu','Hà Nội','expired','01/10, 09:30',0,[],'Lên ý tưởng và sản xuất nội dung video ngắn cho các nhãn hàng.'),
+ J(14,'Nhân viên điều phối kho',3,'10–14 triệu','Hải Phòng','pending','19/11, 01:30',31,['Nhà tuyển dụng chưa xác minh','Mô tả công việc quá ngắn'],'Điều phối xe và hàng hóa trong kho.')
+];
+
+const DEFAULT_REP=[
+ {id:1,type:'job',tid:10,reason:'Thu phí hồ sơ 300.000 đồng trước khi phỏng vấn',by:'Mai Phương Thảo (ứng viên)',at:'19/11, 17:30',sev:'high',st:'new',h:14,res:''},
+ {id:2,type:'emp',tid:9,reason:'Yêu cầu đặt cọc trước khi nhận việc',by:'3 ứng viên',at:'18/11, 21:40',sev:'high',st:'resolved',h:0,res:'Đã khóa tài khoản và gỡ các tin đang đăng'},
+ {id:3,type:'cand',tid:15,reason:'Hồ sơ giả mạo, dùng ảnh của người khác',by:'Công ty Sao Biển',at:'17/11, 09:15',sev:'med',st:'resolved',h:0,res:'Đã khóa tài khoản ứng viên'},
+ {id:4,type:'job',tid:2,reason:'Mức lương thực tế thấp hơn tin đăng',by:'Chu Văn Thắng (ứng viên)',at:'19/11, 04:20',sev:'low',st:'reviewing',h:27,res:''},
+ {id:5,type:'emp',tid:7,reason:'Nợ lương nhân viên và đòi hoàn phí',by:'2 ứng viên',at:'15/11, 13:05',sev:'high',st:'resolved',h:0,res:'Đã khóa tài khoản nhà tuyển dụng'},
+ {id:6,type:'job',tid:5,reason:'Yêu cầu ngoại hình trong mô tả công việc',by:'Ẩn danh',at:'20/11, 04:30',sev:'med',st:'new',h:3,res:''},
+ {id:7,type:'cand',tid:13,reason:'Gửi tin nhắn hàng loạt cho nhà tuyển dụng',by:'Cà Phê Nhà Rang',at:'19/11, 22:30',sev:'low',st:'new',h:9,res:''},
+ {id:8,type:'job',tid:8,reason:'Tin đăng trùng lặp nhiều lần',by:'1 nhà tuyển dụng',at:'14/11, 10:00',sev:'low',st:'dismissed',h:0,res:'Báo cáo không đủ căn cứ, đã bỏ qua'},
+ {id:9,type:'emp',tid:6,reason:'Dùng logo của thương hiệu khác',by:'Ẩn danh',at:'19/11, 11:30',sev:'med',st:'new',h:20,res:''}
+];
+
+const DEFAULT_TX=[
+ {id:'GD-1186',e:1,p:'pro',a:4900000,m:'Chuyển khoản',st:'ok',at:'20/11'},
+ {id:'GD-1185',e:2,p:'basic',a:1490000,m:'Chuyển khoản',st:'wait',at:'20/11'},
+ {id:'GD-1184',e:10,p:'pro',a:4900000,m:'Thẻ quốc tế',st:'ok',at:'19/11'},
+ {id:'GD-1183',e:13,p:'basic',a:1490000,m:'Ví điện tử',st:'ok',at:'19/11'},
+ {id:'GD-1182',e:8,p:'basic',a:1490000,m:'Mã QR',st:'wait',at:'19/11'},
+ {id:'GD-1181',e:4,p:'pro',a:4900000,m:'Chuyển khoản',st:'ok',at:'18/11'},
+ {id:'GD-1180',e:9,p:'basic',a:1490000,m:'Thẻ quốc tế',st:'refund',at:'18/11'},
+ {id:'GD-1179',e:11,p:'basic',a:1490000,m:'Ví điện tử',st:'fail',at:'17/11'},
+ {id:'GD-1178',e:7,p:'basic',a:1490000,m:'Chuyển khoản',st:'ok',at:'15/11'},
+ {id:'GD-1177',e:12,p:'basic',a:1490000,m:'Mã QR',st:'ok',at:'14/11'}
+];
+
+const L=(t,who,act,obj,type,ip)=>({t,who,act,obj,type,ip});
+const DEFAULT_LOG=[
+ L('Hôm nay, 07:21','Vương Thanh Hà','Duyệt tin tuyển dụng','Điều dưỡng viên','duyet','113.190.24.xxx'),
+ L('Hôm nay, 06:48','Vương Thanh Hà','Đăng nhập','Phiên làm việc mới','dangnhap','113.190.24.xxx'),
+ L('Hôm qua, 22:15','Lâm Quốc Tuấn','Gỡ tin tuyển dụng','Nhân viên kinh doanh, thu nhập đến 50 triệu','duyet','27.72.101.xxx'),
+ L('Hôm qua, 22:09','Lâm Quốc Tuấn','Khóa nhà tuyển dụng','Tuyển dụng Nhanh 247','khoa','27.72.101.xxx'),
+ L('Hôm qua, 17:02','Nguyễn Diệu My','Đặt lại mật khẩu ứng viên','Trần Quốc Bảo','dulieu','14.232.8.xxx'),
+ L('Hôm qua, 15:40','Phạm Gia Bảo','Hoàn tiền giao dịch','GD-1180','thanhtoan','171.250.66.xxx'),
+ L('Hôm qua, 11:05','Quân','Thay đổi cấu hình','Từ khóa nhạy cảm của tin tuyển dụng','cauhinh','113.161.40.xxx'),
+ L('18/11, 16:30','Vương Thanh Hà','Xác minh nhà tuyển dụng','Phòng khám An Phúc','duyet','113.190.24.xxx'),
+ L('18/11, 09:12','Quân','Cấp quyền quản trị','Hoàng Anh Thư (Kiểm duyệt viên)','cauhinh','113.161.40.xxx'),
+ L('17/11, 14:00','Nguyễn Diệu My','Xem thông tin cá nhân ứng viên','Mai Phương Thảo','dulieu','14.232.8.xxx'),
+ L('17/11, 10:22','Lâm Quốc Tuấn','Khóa tài khoản ứng viên','Tạ Đức Long','khoa','27.72.101.xxx'),
+ L('16/11, 17:48','Phạm Gia Bảo','Xác nhận chuyển khoản','GD-1178','thanhtoan','171.250.66.xxx'),
+ L('16/11, 08:30','Quân','Xuất dữ liệu','Danh sách nhà tuyển dụng','dulieu','113.161.40.xxx'),
+ L('15/11, 20:11','Vương Thanh Hà','Khóa nhà tuyển dụng','Xây dựng Núi Cốc','khoa','113.190.24.xxx')
+];
+const LT={duyet:'Kiểm duyệt',khoa:'Khóa và mở khóa',thanhtoan:'Thanh toán',cauhinh:'Cấu hình',dulieu:'Dữ liệu cá nhân',dangnhap:'Đăng nhập'};
+
+const DEFAULT_ADM=[
+ {id:1,n:'Đào Minh Quân',mail:'quan.dao@machviec.example',role:'super',tfa:1,last:'Hôm nay, 07:30',st:'active'},
+ {id:2,n:'Vương Thanh Hà',mail:'ha.vuong@machviec.example',role:'mod',tfa:1,last:'Hôm nay, 06:48',st:'active'},
+ {id:3,n:'Lâm Quốc Tuấn',mail:'tuan.lam@machviec.example',role:'mod',tfa:1,last:'Hôm qua, 22:15',st:'active'},
+ {id:4,n:'Nguyễn Diệu My',mail:'my.nguyen@machviec.example',role:'support',tfa:1,last:'Hôm qua, 17:02',st:'active'},
+ {id:5,n:'Phạm Gia Bảo',mail:'bao.pham@machviec.example',role:'billing',tfa:0,last:'3 ngày trước',st:'active'},
+ {id:6,n:'Hoàng Anh Thư',mail:'thu.hoang@machviec.example',role:'mod',tfa:0,last:'Chưa đăng nhập',st:'invited'}
+];
+const ROLES=[['super','Quản trị tối cao'],['mod','Kiểm duyệt viên'],['support','Chăm sóc khách hàng'],['billing','Kế toán']];
+const DEFAULT_PERMS=[
+ ['Xem bảng điều khiển',[1,1,1,1]],
+ ['Duyệt và gỡ tin tuyển dụng',[1,1,0,0]],
+ ['Xác minh nhà tuyển dụng',[1,1,0,0]],
+ ['Khóa hoặc mở khóa tài khoản',[1,1,0,0]],
+ ['Xem thông tin cá nhân của ứng viên',[1,0,1,0]],
+ ['Xóa dữ liệu cá nhân theo yêu cầu',[1,0,1,0]],
+ ['Quản lý gói và thanh toán',[1,0,0,1]],
+ ['Hoàn tiền giao dịch',[1,0,0,1]],
+ ['Chỉnh sửa danh mục',[1,1,0,0]],
+ ['Quản lý quản trị viên và cấu hình',[1,0,0,0]]
+];
+
+const DEFAULT_CAT={
+ ind:[['Công nghệ thông tin',812],['Kinh doanh và bán hàng',640],['Marketing và truyền thông',388],['Tài chính và kế toán',356],['Sản xuất',301],['Giáo dục',244],['Y tế',198],['Du lịch và nhà hàng',187],['Logistics và vận tải',162],['Khác',58]],
+ loc:[['Hà Nội',1320],['TP. Hồ Chí Minh',1494],['Đà Nẵng',286],['Hải Phòng',142],['Cần Thơ',96],['Bình Dương',188],['Làm việc từ xa',204]],
+ skill:[['Tiếng Anh giao tiếp',655],['Chăm sóc khách hàng',521],['Excel nâng cao',402],['SQL',233],['React',214],['Kế toán thuế',177],['Thiết kế Figma',158],['Quản lý dự án',140]]
+};
+const CATMETA={ind:['Ngành nghề','Hiện trong bộ lọc tìm việc và khi đăng tin.','Thêm ngành nghề'],loc:['Địa điểm','Tỉnh, thành phố và hình thức làm việc.','Thêm địa điểm'],skill:['Kỹ năng gợi ý','Gợi ý khi ứng viên tạo hồ sơ.','Thêm kỹ năng']};
+
+const DEFAULT_SET={name:'Mạch Việc',mail:'hotro@machviec.example',maint:false,auto:true,sla:'24',words:'đặt cọc, nộp phí hồ sơ, đa cấp, việc nhẹ lương cao, ngoại hình',tfa:true,idle:'30',fails:'5',mailApproved:true,mailNudge:true,mailDigest:false,keep:'24',dsr:'72'};
+
+let PLAN,PLANCNT,EMP,CAND,JOBS,REP,TX,LOG,ADM,PERMS,CAT,SET,DRAFT;
+
+const clone=v=>JSON.parse(JSON.stringify(v));
+const mapSharedJobStatus=st=>({open:'live',pending:'pending',revise:'revise',removed:'removed',paused:'expired',closed:'expired',draft:'expired'}[st]||'pending');
+const mapAdminToSharedJobStatus=st=>({live:'open',pending:'pending',revise:'revise',removed:'removed',expired:'closed'}[st]||'pending');
+
+function loadState(){
+  const saved=MV&&MV.getAdminState?MV.getAdminState():null;
+  const init=!!(saved&&saved.initialized);
+  PLAN=clone(init&&saved.plan?saved.plan:DEFAULT_PLAN);
+  PLANCNT=clone(init&&saved.planCnt?saved.planCnt:DEFAULT_PLANCNT);
+  EMP=clone(init&&saved.employers?saved.employers:DEFAULT_EMP);
+  CAND=clone(init&&saved.candidates?saved.candidates:DEFAULT_CAND);
+  JOBS=clone(init&&saved.jobs?saved.jobs:DEFAULT_JOBS);
+  REP=clone(init&&saved.reports?saved.reports:DEFAULT_REP);
+  TX=clone(init&&saved.transactions?saved.transactions:DEFAULT_TX);
+  LOG=clone(init&&saved.logs?saved.logs:DEFAULT_LOG);
+  ADM=clone(init&&saved.admins?saved.admins:DEFAULT_ADM);
+  PERMS=clone(init&&saved.perms?saved.perms:DEFAULT_PERMS);
+  CAT=clone(init&&saved.categories?saved.categories:DEFAULT_CAT);
+  SET=clone(saved&&saved.settings?Object.assign({},DEFAULT_SET,saved.settings):DEFAULT_SET);
+  DRAFT=clone(SET);
+  syncFromSharedStore();
+}
+
+function syncFromSharedStore(){
+  if(!MV)return;
+  // 1. Đồng bộ tài khoản đăng ký từ login.html
+  if(MV.getAccounts){
+    MV.getAccounts().forEach(acc=>{
+      if(acc.role==='employer'){
+        let e=EMP.find(x=>norm(x.mail)===norm(acc.email)||x.sharedAccountId===acc.id);
+        if(!e){
+          const nid=Math.max(0,...EMP.map(x=>x.id))+1;
+          const comp=acc.company||acc.name||'Doanh nghiệp mới';
+          e=E(nid,comp,comp,'Chưa cập nhật','Chưa cập nhật','010'+String(nid).padStart(7,'0'),acc.name, 'free', acc.status==='locked'?'locked':acc.status==='pending'?'pending':'verified',0,0,acc.createdAt||'20/11/2026',0,[1,1,1],acc.email);
+          e.sharedAccountId=acc.id;
+          EMP.unshift(e);
+        } else {
+          e.sharedAccountId=acc.id;
+          if(acc.status==='locked')e.st='locked';
+        }
+      } else if(acc.role==='candidate'){
+        let c=CAND.find(x=>norm(x.mail)===norm(acc.email)||x.sharedAccountId===acc.id);
+        if(!c){
+          const nid=Math.max(0,...CAND.map(x=>x.id))+1;
+          c=C(nid,acc.name||'Ứng viên mới','000','Chưa cập nhật','Chưa cập nhật',0,'Hôm nay',acc.status==='locked'?'locked':'active',45,acc.createdAt||'20/11/2026',0,acc.email);
+          c.sharedAccountId=acc.id;
+          CAND.unshift(c);
+        } else {
+          c.sharedAccountId=acc.id;
+          if(acc.status==='locked')c.st='locked';
+        }
+      }
+    });
+  }
+  // 2. Đồng bộ tin tuyển dụng từ employer/post-job.html và recruitment-store.js
+  if(MV.getJobs){
+    const sharedJobs=MV.getJobs();
+    const sharedApps=MV.getApplications?MV.getApplications():[];
+    // Cập nhật số ứng tuyển và trạng thái cho ứng viên nếu khớp email
+    sharedApps.forEach(a=>{
+      const c=CAND.find(x=>norm(x.mail)===norm(a.email));
+      if(c){
+        const cnt=sharedApps.filter(x=>norm(x.email)===norm(a.email)).length;
+        c.apps=Math.max(c.apps,cnt);
+        c.last='Hôm nay';
+      }
+    });
+    sharedJobs.forEach(sj=>{
+      if(sj.status==='draft'){
+        const idx=JOBS.findIndex(j=>j.sharedJobId===sj.id);
+        if(idx>=0)JOBS.splice(idx,1);
+        return;
+      }
+      const compName=sj.company||'Công ty Mạch Việc';
+      let emp=EMP.find(x=>norm(x.n)===norm(compName)||norm(x.s)===norm(compName))||EMP.find(x=>x.id===16)||EMP[0];
+      const mappedSt=mapSharedJobStatus(sj.status);
+      const salText=(sj.salaryMin!=null&&sj.salaryMax!=null)?`${sj.salaryMin}–${sj.salaryMax} triệu`:'Thỏa thuận';
+      const existing=JOBS.find(j=>j.sharedJobId===sj.id);
+      const atText=sj.createdAt?sj.createdAt.split('-').reverse().slice(0,2).join('/'):'20/11';
+      if(existing){
+        existing.t=sj.title;
+        existing.sal=salText;
+        existing.city=sj.location||existing.city;
+        existing.st=mappedSt;
+        existing.d=sj.description||existing.d;
+        if(Array.isArray(sj.flags))existing.fl=sj.flags;
+        if(sj.moderationNote!==undefined)existing.note=sj.moderationNote;
+      } else {
+        const nid=Math.max(0,...JOBS.map(x=>x.id))+1;
+        JOBS.unshift({
+          id:nid,
+          sharedJobId:sj.id,
+          t:sj.title,
+          e:emp.id,
+          sal:salText,
+          city:sj.location||'Hà Nội',
+          st:mappedSt,
+          at:atText,
+          h:mappedSt==='pending'?1:0,
+          fl:Array.isArray(sj.flags)?sj.flags:[],
+          d:sj.description||'',
+          note:sj.moderationNote||''
+        });
+      }
+    });
+  }
+  // 3. Đồng bộ báo cáo cộng đồng từ ViệcNhà
+  if(MV.getAdminState){
+    const st=MV.getAdminState();
+    if(st&&Array.isArray(st.reports)){
+      st.reports.forEach(r=>{
+        if(!REP.some(x=>x.id===r.id)){
+          // Nếu báo cáo gắn sharedJobId, ánh xạ sang id nội bộ của JOBS
+          if(r.sharedJobId){
+            const matchedJob=JOBS.find(j=>j.sharedJobId===r.sharedJobId);
+            if(matchedJob)r.tid=matchedJob.id;
+          }
+          REP.unshift(r);
+        }
+      });
+    }
+  }
+  persist();
+}
+
+function persist(){
+  if(!MV||!MV.saveAdminState)return;
+  MV.saveAdminState({
+    initialized:true,
+    plan:PLAN,
+    planCnt:PLANCNT,
+    employers:EMP,
+    candidates:CAND,
+    jobs:JOBS,
+    reports:REP,
+    transactions:TX,
+    logs:LOG,
+    admins:ADM,
+    perms:PERMS,
+    categories:CAT,
+    settings:SET
+  });
+}
+
+function activeActorName(){
+  const s=MV&&MV.getSession?MV.getSession():null;
+  return (s&&s.name)?s.name:'Quân';
+}
+function log(act,obj,type){
+  LOG.unshift(L('Vừa xong',activeActorName(),act,obj,type,'113.161.40.xxx'));
+  persist();
+}
+
+const HEALTH=[
+ ['Trang web và ứng dụng','ok','99,98% trong 30 ngày qua','142 ms'],
+ ['Tìm kiếm việc làm','slow','Phản hồi chậm hơn bình thường','480 ms'],
+ ['Gửi email','ok','12 email trong hàng đợi',''],
+ ['Quét và đọc CV','slow','214 CV đang chờ xử lý',''],
+ ['Cổng thanh toán','ok','Kết nối ổn định','210 ms'],
+ ['Sao lưu dữ liệu','ok','Lần gần nhất hôm nay lúc 02:00','']
+];
+
+/* số liệu 30 ngày (22/10 đến 20/11) */
+const TR=(()=>{const n=30,date=i=>new Date(2026,9,22+i),wk=i=>{const d=date(i).getDay();return d===0||d===6};
+  return{n,date,cand:[...Array(n)].map((_,i)=>wk(i)?84+(i*37)%26:236+(i*53)%64+i*2),emp:[...Array(n)].map((_,i)=>wk(i)?4+(i*7)%4:15+(i*11)%9+Math.floor(i/6))};})();
+
+/* =============== trạng thái và tiện ích =============== */
+const ST={
+ emp:{verified:['ok','Đã xác minh'],pending:['wait','Chờ xác minh'],locked:['bad','Đã khóa'],rejected:['mute','Đã từ chối']},
+ cand:{active:['ok','Đang hoạt động'],unverified:['wait','Chưa xác thực email'],locked:['bad','Đã khóa'],deletion:['info','Chờ xóa dữ liệu']},
+ job:{pending:['wait','Chờ duyệt'],live:['ok','Đang hiển thị'],revise:['info','Cần chỉnh sửa'],removed:['bad','Đã gỡ'],expired:['mute','Hết hạn']},
+ rep:{new:['bad','Mới'],reviewing:['wait','Đang xem xét'],resolved:['ok','Đã xử lý'],dismissed:['mute','Đã bỏ qua']},
+ tx:{ok:['ok','Thành công'],wait:['wait','Chờ đối soát'],refund:['mute','Đã hoàn tiền'],fail:['bad','Thất bại']}
+};
+const sp=(t,s)=>`<span class="st ${ST[t][s][0]}">${ST[t][s][1]}</span>`;
+const AV=[['#E6EBFF','#1B2F9E'],['#D9F3EF','#0B5E55'],['#FDF0D3','#7A4E00'],['#FBE4E6','#8E232C'],['#E9EDF3','#34455A']];
+const ini=s=>{const w=String(s||'MV').trim().split(/\s+/);return(w.length>1?w[0][0]+w[w.length-1][0]:w[0].slice(0,2)).toUpperCase();};
+const av=(s,i,sq)=>{const c=AV[i%5];return `<span class="av${sq?' sq':''}" style="background:${c[0]};color:${c[1]}" aria-hidden="true">${esc(ini(s))}</span>`;};
+const empOf=id=>EMP.find(e=>e.id===id)||{id:0,n:'(Đã xóa)',s:'(Đã xóa)',st:'rejected',plan:'free',mail:''};
+const repTarget=r=>{
+  if(r.type==='job'){const j=JOBS.find(x=>x.id===r.tid||(r.sharedJobId&&x.sharedJobId===r.sharedJobId));return j?j.t:(r.targetName||'(Tin đã xóa)');}
+  if(r.type==='emp'){return empOf(r.tid).n;}
+  const c=CAND.find(x=>x.id===r.tid);return c?c.n:(r.targetName||'(Ứng viên đã xóa)');
+};
+const getSLA=()=>({emp:48,job:Number(SET.sla)||24,rep:24,cand:Number(SET.dsr)||72});
+
+const REASONS={
+ lock:['Có dấu hiệu lừa đảo hoặc thu phí ứng viên','Giả mạo thông tin doanh nghiệp hoặc cá nhân','Vi phạm điều khoản sử dụng nhiều lần','Theo yêu cầu của cơ quan chức năng','Lý do khác'],
+ reject:['Giấy phép kinh doanh không hợp lệ','Mã số thuế không khớp với tên doanh nghiệp','Không xác minh được thông tin liên hệ','Lý do khác'],
+ remove:['Yêu cầu đặt cọc hoặc thu phí ứng viên','Nội dung phân biệt đối xử','Thông tin lương không đúng sự thật','Trùng lặp hoặc spam','Lý do khác']
+};
+const reasonFields=k=>[{name:'reason',label:'Lý do',type:'select',options:REASONS[k].map(x=>[x,x])},{name:'note',label:'Ghi chú gửi kèm cho người nhận (không bắt buộc)',type:'textarea'}];
+
+let CUR='overview';
+let CUR_VIEW='overview';
+
+/* =============== hộp thoại, thông báo =============== */
+const fieldHTML=f=>{
+  const id='f-'+f.name,req=f.required?' required':'';let c;
+  if(f.type==='select')c=`<select id="${id}" name="${f.name}"${req}>${f.options.map(o=>`<option value="${esc(o[0])}"${String(o[0])===String(f.value)?' selected':''}>${esc(o[1])}</option>`).join('')}</select>`;
+  else if(f.type==='textarea')c=`<textarea id="${id}" name="${f.name}" rows="3" placeholder="${esc(f.ph||'')}"${req}></textarea>`;
+  else c=`<input id="${id}" name="${f.name}" type="${f.type||'text'}" value="${esc(f.value||'')}" placeholder="${esc(f.ph||'')}"${f.pattern?` pattern="${f.pattern}"`:''}${f.min!=null?` min="${f.min}"`:''}${req}>`;
+  return `<label class="fld" for="${id}"><span>${f.label}</span>${c}</label>`;
+};
+function ask({title,text,fields=[],ok='Xác nhận',danger}){
+  const d=$('#dlg'),f=$('#dlg-form');
+  return new Promise(resolve=>{
+    f.innerHTML=`<h3 id="dlg-title">${title}</h3>${text?`<p class="dtext">${text}</p>`:''}${fields.map(fieldHTML).join('')}<div class="dfoot"><button type="button" class="btn ghost" id="dlg-cancel">Hủy</button><button type="submit" class="btn${danger?' danger':''}">${ok}</button></div>`;
+    let val=null;
+    f.onsubmit=e=>{e.preventDefault();val=Object.fromEntries(new FormData(f));d.close();};
+    $('#dlg-cancel').onclick=()=>d.close();
+    d.onclose=()=>{d.onclose=null;resolve(val);};
+    d.showModal();
+    ($('input,select,textarea',f)||$('#dlg-cancel')).focus();
+  });
+}
+function toast(m){const t=document.createElement('div');t.className='toast';t.textContent=m;$('#toast').append(t);setTimeout(()=>t.remove(),4200);}
+
+/* =============== điều hướng =============== */
+const ICON={
+ overview:'<rect x="3" y="3" width="7" height="9" rx="1.5"/><rect x="14" y="3" width="7" height="5" rx="1.5"/><rect x="14" y="12" width="7" height="9" rx="1.5"/><rect x="3" y="16" width="7" height="5" rx="1.5"/>',
+ employers:'<rect x="3" y="7" width="18" height="13" rx="2"/><path d="M9 7V5a2 2 0 0 1 2-2h2a2 2 0 0 1 2 2v2M3 13h18"/>',
+ candidates:'<circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c0-3.6 2.9-6 6.5-6s6.5 2.4 6.5 6"/><path d="M16 4.6a3.5 3.5 0 0 1 0 6.8M18 14.4c2.2.7 3.5 2.6 3.5 5.6"/>',
+ jobs:'<path d="M6 3h8l5 5v13H6z"/><path d="M14 3v5h5M9 13h7M9 17h5"/>',
+ reports:'<path d="M5 21V4M5 4h11l-2 4 2 4H5"/>',
+ plans:'<rect x="3" y="6" width="18" height="13" rx="2"/><path d="M3 10h18M7 15h4"/>',
+ cats:'<path d="M4 6h16M4 12h16M4 18h10"/>',
+ admins:'<path d="M12 3l8 3v6c0 4.5-3.2 8-8 9-4.8-1-8-4.5-8-9V6z"/><path d="m9 12 2 2 4-4"/>',
+ logs:'<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',
+ settings:'<circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9 7 7M17 17l2.1 2.1M19.1 4.9 17 7M7 17l-2.1 2.1"/>'
+};
+const NAV=[
+ {k:'overview',t:'Tổng quan'},
+ {g:'Người dùng'},
+ {k:'employers',t:'Nhà tuyển dụng',b:()=>EMP.filter(e=>e.st==='pending').length},
+ {k:'candidates',t:'Ứng viên',b:()=>CAND.filter(c=>c.st==='deletion').length},
+ {g:'Nội dung'},
+ {k:'jobs',t:'Tin tuyển dụng',b:()=>JOBS.filter(j=>j.st==='pending').length},
+ {k:'reports',t:'Báo cáo vi phạm',b:()=>REP.filter(r=>r.st==='new').length},
+ {g:'Hệ thống'},
+ {k:'plans',t:'Gói và thanh toán'},
+ {k:'cats',t:'Danh mục'},
+ {k:'admins',t:'Quản trị viên'},
+ {k:'logs',t:'Nhật ký hoạt động'},
+ {k:'settings',t:'Cấu hình'}
+];
+function drawNav(){
+  $('#nav').innerHTML=NAV.map(n=>{
+    if(n.g)return `<span class="grp">${n.g}</span>`;
+    const b=n.b?n.b():0;
+    return `<a href="#${n.k}"${n.k===CUR_VIEW?' aria-current="page"':''}><svg viewBox="0 0 24 24" aria-hidden="true">${ICON[n.k]}</svg>${n.t}${b?`<span class="cnt" aria-label="${b} mục đang chờ">${b}</span>`:''}</a>`;
+  }).join('');
+}
+function drawAdminMe(){
+  const s=MV&&MV.getSession?MV.getSession():null;
+  const name=(s&&s.name)?s.name:'Quân';
+  const roleLabel=(s&&s.role==='admin')?'Quản trị tối cao':(s&&s.role==='employer')?'Xem với vai trò NTD':'Quản trị tối cao';
+  const avEl=$('#admin-me .avatar');
+  if(avEl)avEl.textContent=ini(name).slice(0,1);
+  if($('#admin-name'))$('#admin-name').textContent=name;
+  if($('#admin-role'))$('#admin-role').textContent=roleLabel;
+}
+function go(v,f){
+  if(f!==undefined&&T[v]){T[v].f=f;T[v].page=1;T[v].sel.clear();T[v].q='';T[v].x='all';}
+  if(location.hash==='#'+v)show(v);else location.hash=v;
+}
+
+/* =============== bảng danh sách dùng chung =============== */
+const who=(name,sub,i,sq,t,id)=>`<div class="who">${av(sq?name.replace(/^(Công ty TNHH|Công ty|Trường Mầm non|Phòng khám)\s+/,''):name,i,sq)}<div><button type="button" class="link" data-a="open" data-t="${t}" data-id="${id}">${esc(name)}</button><span class="m">${esc(sub)}</span></div></div>`;
+const T={};
+const CFG={
+ employers:{type:'emp',title:'Nhà tuyển dụng',unit:'nhà tuyển dụng',sub:'Xác minh doanh nghiệp, quản lý gói dịch vụ và khóa tài khoản vi phạm.',ph:'Tìm theo tên, mã số thuế hoặc email',
+  rows:()=>EMP,chipOf:r=>r.st,name:r=>r.n,
+  chips:[['all','Tất cả'],['pending','Chờ xác minh'],['verified','Đã xác minh'],['locked','Đã khóa'],['rejected','Đã từ chối']],
+  x:{label:'Lọc theo gói',opts:[['all','Mọi gói'],['free','Miễn phí'],['basic','Cơ bản'],['pro','Doanh nghiệp']],of:r=>r.plan},
+  s:r=>[r.n,r.s,r.mst,r.mail,r.who,r.city].join(' '),
+  cols:[
+   ['Nhà tuyển dụng',r=>who(r.n,r.ind+', '+r.city,r.id,true,'emp',r.id)],
+   ['Mã số thuế',r=>r.mst],
+   ['Gói',r=>PLAN[r.plan][0]],
+   ['Tin đăng',r=>`${r.jobs} tin<span class="m">${r.hires} người nhận việc</span>`],
+   ['Tham gia',r=>r.joined],
+   ['Trạng thái',r=>sp('emp',r.st)]],
+  bulk:[
+   {l:'Xác minh',ok:r=>r.st==='pending',run:rows=>{rows.forEach(e=>{e.st='verified';e.h=0;if(MV&&MV.updateAccountStatus&&e.mail)MV.updateAccountStatus(e.mail,'active','');});log('Xác minh hàng loạt',rows.length+' nhà tuyển dụng','duyet');return `Đã xác minh ${rows.length} nhà tuyển dụng`;}},
+   {l:'Khóa tài khoản',ok:r=>r.st!=='locked',ask:n=>({title:`Khóa ${n} tài khoản`,text:'Tin đang hiển thị của các tài khoản này sẽ bị gỡ ngay.',fields:reasonFields('lock'),ok:'Khóa tài khoản',danger:true}),
+    run:(rows,x)=>{let g=0;rows.forEach(e=>{g+=lockEmp(e,x.reason);});log('Khóa hàng loạt',rows.length+' nhà tuyển dụng','khoa');return `Đã khóa ${rows.length} tài khoản và gỡ ${g} tin`;}}],
+  csvH:['Tên doanh nghiệp','Mã số thuế','Người liên hệ','Email','Thành phố','Gói','Trạng thái','Ngày tham gia'],
+  csv:r=>[r.n,r.mst,r.who,r.mail,r.city,PLAN[r.plan][0],ST.emp[r.st][1],r.joined],add:'Thêm nhà tuyển dụng'},
+
+ candidates:{type:'cand',title:'Ứng viên',unit:'ứng viên',sub:'Quản lý tài khoản ứng viên, xử lý khóa tài khoản và yêu cầu xóa dữ liệu cá nhân.',ph:'Tìm theo tên, email hoặc ngành',
+  rows:()=>CAND,chipOf:r=>r.st,name:r=>r.n,
+  chips:[['all','Tất cả'],['active','Đang hoạt động'],['unverified','Chưa xác thực email'],['locked','Đã khóa'],['deletion','Chờ xóa dữ liệu']],
+  x:{label:'Lọc theo khu vực',opts:[['all','Mọi khu vực'],['Hà Nội','Hà Nội'],['TP. Hồ Chí Minh','TP. Hồ Chí Minh'],['Đà Nẵng','Đà Nẵng'],['Khác','Khu vực khác']],of:r=>['Hà Nội','TP. Hồ Chí Minh','Đà Nẵng'].includes(r.city)?r.city:'Khác'},
+  s:r=>[r.n,r.mail,r.f,r.city].join(' '),
+  cols:[
+   ['Ứng viên',r=>who(r.n,r.mail,r.id+2,false,'cand',r.id)],
+   ['Khu vực',r=>r.city],
+   ['Ngành',r=>r.f],
+   ['Hồ sơ hoàn thiện',r=>`${r.pct}%<div class="meter" role="img" aria-label="${r.pct}%"><i style="width:${r.pct}%"></i></div>`],
+   ['Lượt ứng tuyển',r=>r.apps],
+   ['Hoạt động gần nhất',r=>r.last],
+   ['Trạng thái',r=>sp('cand',r.st)]],
+  bulk:[
+   {l:'Nhắc xác thực email',ok:r=>r.st==='unverified',run:rows=>{log('Gửi email nhắc xác thực',rows.length+' ứng viên','dulieu');return `Đã gửi email nhắc xác thực cho ${rows.length} ứng viên`;}},
+   {l:'Khóa tài khoản',ok:r=>r.st!=='locked'&&r.st!=='deletion',ask:n=>({title:`Khóa ${n} tài khoản ứng viên`,text:'Ứng viên sẽ không đăng nhập hoặc ứng tuyển được cho đến khi được mở khóa.',fields:reasonFields('lock'),ok:'Khóa tài khoản',danger:true}),
+    run:(rows,x)=>{rows.forEach(c=>{c.st='locked';if(MV&&MV.updateAccountStatus&&c.mail)MV.updateAccountStatus(c.mail,'locked',x.reason);});log('Khóa hàng loạt',rows.length+' ứng viên','khoa');return `Đã khóa ${rows.length} tài khoản ứng viên`;}}],
+  csvH:['Họ tên','Email','Khu vực','Ngành','Lượt ứng tuyển','Hoàn thiện hồ sơ (%)','Trạng thái','Ngày tham gia'],
+  csv:r=>[r.n,r.mail,r.city,r.f,r.apps,r.pct,ST.cand[r.st][1],r.joined]},
+
+ jobs:{type:'job',title:'Tin tuyển dụng',unit:'tin',f0:'pending',sub:'Duyệt tin mới, gỡ tin vi phạm và theo dõi các dấu hiệu bất thường trong nội dung.',ph:'Tìm theo tên tin hoặc nhà tuyển dụng',
+  rows:()=>JOBS,chipOf:r=>r.st,name:r=>r.t,
+  chips:[['pending','Chờ duyệt'],['live','Đang hiển thị'],['revise','Cần chỉnh sửa'],['removed','Đã gỡ'],['expired','Hết hạn'],['all','Tất cả']],
+  s:r=>[r.t,empOf(r.e).n,r.city,r.fl.join(' ')].join(' '),
+  cols:[
+   ['Tin tuyển dụng',r=>`<button type="button" class="link" data-a="open" data-t="job" data-id="${r.id}">${esc(r.t)}</button><span class="m">${esc(empOf(r.e).n)}</span>`],
+   ['Mức lương',r=>r.sal],
+   ['Địa điểm',r=>r.city],
+   ['Đăng lúc',r=>r.at],
+   ['Cần xem',r=>r.fl.length?r.fl.map(f=>`<span class="flag${/đặt cọc|Thu phí|bị khóa|nhạy cảm/i.test(f)?' bad':''}">${esc(f)}</span>`).join(''):'<span class="m">Không có</span>'],
+   ['Trạng thái',r=>sp('job',r.st)]],
+  bulk:[
+   {l:'Duyệt và đăng',ok:r=>r.st==='pending',run:rows=>{const okr=rows.filter(j=>empOf(j.e).st==='verified');okr.forEach(j=>{j.st='live';j.h=0;syncJobToShared(j);});if(okr.length)log('Duyệt hàng loạt',okr.length+' tin tuyển dụng','duyet');const sk=rows.length-okr.length;return `Đã duyệt ${okr.length} tin.${sk?` Bỏ qua ${sk} tin của nhà tuyển dụng chưa xác minh.`:''}`;}},
+   {l:'Gỡ tin',ok:r=>r.st==='live'||r.st==='pending',ask:n=>({title:`Gỡ ${n} tin tuyển dụng`,text:'Nhà tuyển dụng sẽ nhận email nêu lý do gỡ tin.',fields:reasonFields('remove'),ok:'Gỡ tin',danger:true}),
+    run:(rows,x)=>{rows.forEach(j=>{j.st='removed';j.h=0;j.note=x.reason;syncJobToShared(j);});log('Gỡ hàng loạt',rows.length+' tin tuyển dụng','duyet');return `Đã gỡ ${rows.length} tin`;}}],
+  csvH:['Tên tin','Nhà tuyển dụng','Mức lương','Địa điểm','Đăng lúc','Dấu hiệu cần xem','Trạng thái'],
+  csv:r=>[r.t,empOf(r.e).n,r.sal,r.city,r.at,r.fl.join('; '),ST.job[r.st][1]]},
+
+ reports:{type:'rep',title:'Báo cáo vi phạm',unit:'báo cáo',f0:'new',sub:'Xem xét báo cáo từ ứng viên và nhà tuyển dụng, rồi quyết định gỡ nội dung hoặc khóa tài khoản.',ph:'Tìm theo đối tượng hoặc lý do',
+  rows:()=>REP,chipOf:r=>r.st,name:r=>repTarget(r),
+  chips:[['new','Mới'],['reviewing','Đang xem xét'],['resolved','Đã xử lý'],['dismissed','Đã bỏ qua'],['all','Tất cả']],
+  x:{label:'Lọc theo đối tượng',opts:[['all','Mọi đối tượng'],['job','Tin tuyển dụng'],['emp','Nhà tuyển dụng'],['cand','Ứng viên']],of:r=>r.type},
+  s:r=>[repTarget(r),r.reason,r.by].join(' '),
+  cols:[
+   ['Đối tượng bị báo cáo',r=>`<button type="button" class="link" data-a="open" data-t="rep" data-id="${r.id}">${esc(repTarget(r))}</button><span class="m">${TL[r.type]}</span>`],
+   ['Lý do',r=>esc(r.reason)],
+   ['Người báo cáo',r=>esc(r.by)],
+   ['Mức độ',r=>`<span class="sev ${r.sev}">${{high:'Cao',med:'Trung bình',low:'Thấp'}[r.sev]}</span>`],
+   ['Thời gian',r=>r.at],
+   ['Trạng thái',r=>sp('rep',r.st)]],
+  bulk:[{l:'Bỏ qua báo cáo',ok:r=>r.st==='new'||r.st==='reviewing',run:rows=>{rows.forEach(r=>{r.st='dismissed';r.h=0;r.res='Báo cáo không đủ căn cứ, đã bỏ qua';});log('Bỏ qua báo cáo hàng loạt',rows.length+' báo cáo','duyet');return `Đã bỏ qua ${rows.length} báo cáo`;}}],
+  csvH:['Đối tượng','Loại','Lý do','Người báo cáo','Mức độ','Thời gian','Trạng thái'],
+  csv:r=>[repTarget(r),TL[r.type],r.reason,r.by,r.sev,r.at,ST.rep[r.st][1]]},
+
+ tx:{type:null,title:'Gói và thanh toán',unit:'giao dịch',size:10,pre:()=>plansHTML(),sub:'Quản lý gói dịch vụ dành cho nhà tuyển dụng và đối soát các giao dịch gần đây.',ph:'Tìm theo mã giao dịch hoặc doanh nghiệp',
+  rows:()=>TX,chipOf:r=>r.st,
+  chips:[['all','Tất cả'],['wait','Chờ đối soát'],['ok','Thành công'],['refund','Đã hoàn tiền'],['fail','Thất bại']],
+  s:r=>[r.id,empOf(r.e).n,PLAN[r.p][0],r.m].join(' '),
+  cols:[
+   ['Mã giao dịch',r=>`<b>${r.id}</b>`],
+   ['Nhà tuyển dụng',r=>esc(empOf(r.e).n)],
+   ['Gói',r=>PLAN[r.p][0]],
+   ['Số tiền',r=>vnd(r.a)],
+   ['Hình thức',r=>r.m],
+   ['Ngày',r=>r.at],
+   ['Trạng thái',r=>sp('tx',r.st)],
+   ['',r=>r.st==='wait'?`<button type="button" class="btn sm" data-a="tx" data-do="ok" data-id="${r.id}">Xác nhận đã nhận tiền</button>`:r.st==='ok'?`<button type="button" class="btn ghost sm" data-a="tx" data-do="refund" data-id="${r.id}">Hoàn tiền</button>`:'']],
+  csvH:['Mã giao dịch','Nhà tuyển dụng','Gói','Số tiền','Hình thức','Ngày','Trạng thái'],
+  csv:r=>[r.id,empOf(r.e).n,PLAN[r.p][0],r.a,r.m,r.at,ST.tx[r.st][1]]},
+
+ logs:{type:null,title:'Nhật ký hoạt động',unit:'bản ghi',size:10,sub:'Mọi thao tác của quản trị viên đều được ghi lại và không thể chỉnh sửa.',ph:'Tìm theo người thực hiện hoặc đối tượng',
+  rows:()=>LOG,chipOf:r=>r.type,
+  chips:[['all','Tất cả'],...Object.entries(LT)],
+  s:r=>[r.who,r.act,r.obj].join(' '),
+  cols:[['Thời gian',r=>r.t],['Người thực hiện',r=>esc(r.who)],['Hành động',r=>`<b>${esc(r.act)}</b>`],['Đối tượng',r=>esc(r.obj)],['Nhóm',r=>LT[r.type]],['Địa chỉ IP',r=>r.ip]],
+  csvH:['Thời gian','Người thực hiện','Hành động','Đối tượng','Nhóm','Địa chỉ IP'],
+  csv:r=>[r.t,r.who,r.act,r.obj,LT[r.type],r.ip]}
+};
+['employers','candidates','jobs','reports','tx','logs'].forEach(k=>{T[k]={q:'',f:'all',x:'all',page:1,sel:new Set()};});
+
+const head=(title,sub,tools='')=>`<header class="top"><div><h1>${title}</h1><p>${sub}</p></div><div class="tools">${tools}</div></header>`;
+function viewList(k){
+  const c=CFG[k],t=T[k];
+  const tools=`<label class="search"><span class="sr">Tìm kiếm</span><input type="search" id="q" placeholder="${c.ph}" value="${esc(t.q)}"></label>`+
+    (c.x?`<label><span class="sr">${c.x.label}</span><select class="select" data-a="x">${c.x.opts.map(o=>`<option value="${esc(o[0])}"${t.x===o[0]?' selected':''}>${o[1]}</option>`).join('')}</select></label>`:'')+
+    `<button type="button" class="btn ghost" data-a="csv">Xuất CSV</button>`+(c.add?`<button type="button" class="btn" data-a="add">${c.add}</button>`:'');
+  return banner()+head(c.title,c.sub,tools)+(c.pre?`<div id="plans-pre">${c.pre()}</div>`:'')+`<div id="region"${c.pre?' style="margin-top:36px"':''}></div>`;
+}
+function filtered(){
+  const c=CFG[CUR],t=T[CUR];
+  return c.rows().filter(r=>(t.f==='all'||c.chipOf(r)===t.f)&&(!c.x||t.x==='all'||c.x.of(r)===t.x)&&(!t.q||norm(c.s(r)).includes(norm(t.q))));
+}
+function drawRegion(focus){
+  const c=CFG[CUR],reg=$('#region');
+  if(!c||!reg)return;
+  const pre=$('#plans-pre');
+  if(pre&&c.pre)pre.innerHTML=c.pre();
+  const t=T[CUR],all=c.rows(),rows=filtered(),size=c.size||8,pages=Math.max(1,Math.ceil(rows.length/size));
+  t.page=Math.min(t.page,pages);
+  const slice=rows.slice((t.page-1)*size,t.page*size);
+  const chips=c.chips.map(([v,l])=>{const n=v==='all'?all.length:all.filter(r=>c.chipOf(r)===v).length;return `<button type="button" class="chip" data-a="chip" data-v="${v}" aria-pressed="${t.f===v}">${l}<small>${n}</small></button>`;}).join('');
+  const hasB=!!c.bulk,allOn=slice.length&&slice.every(r=>t.sel.has(r.id));
+  const bar=hasB&&t.sel.size?`<div class="bulk" role="region" aria-label="Thao tác hàng loạt"><b>Đã chọn ${t.sel.size}</b>${c.bulk.map((b,i)=>`<button type="button" class="btn sm${i?' ghost':''}" data-a="bulk" data-i="${i}">${b.l}</button>`).join('')}<button type="button" class="btn ghost sm" data-a="unsel">Bỏ chọn</button></div>`:'';
+  const cols=c.cols.length+(hasB?1:0);
+  const th=(hasB?`<th class="ck"><input type="checkbox" data-a="selall" aria-label="Chọn tất cả trên trang này"${allOn?' checked':''}></th>`:'')+c.cols.map(x=>`<th>${x[0]}</th>`).join('');
+  const tb=slice.map(r=>`<tr${c.type?` class="rowlink" data-t="${c.type}" data-id="${r.id}"`:''}>${hasB?`<td class="ck"><input type="checkbox" data-a="sel" data-id="${r.id}" aria-label="Chọn ${esc(c.name(r))}"${t.sel.has(r.id)?' checked':''}></td>`:''}${c.cols.map(x=>`<td>${x[1](r)}</td>`).join('')}</tr>`).join('')
+    ||`<tr><td colspan="${cols}" class="empty">Không có ${c.unit} nào khớp với bộ lọc hiện tại.<br><button type="button" class="btn ghost sm" data-a="clear">Xóa bộ lọc</button></td></tr>`;
+  const from=(t.page-1)*size+1,to=Math.min(rows.length,t.page*size);
+  reg.innerHTML=`<div class="chips" role="group" aria-label="Lọc theo trạng thái">${chips}</div>${bar}<div class="tbl-wrap"><table><thead><tr>${th}</tr></thead><tbody>${tb}</tbody></table></div>`+
+    `<div class="pager"><span>${rows.length?`Hiển thị ${from}–${to} trong ${rows.length} ${c.unit}`:''}</span><span><button type="button" class="btn ghost sm" data-a="page" data-d="-1"${t.page<=1?' disabled':''}>Trang trước</button><button type="button" class="btn ghost sm" data-a="page" data-d="1"${t.page>=pages?' disabled':''}>Trang sau</button></span></div>`;
+  if(focus){const el=reg.querySelector(focus);if(el)el.focus();}
+}
+async function bulkRun(i){
+  const c=CFG[CUR],t=T[CUR],b=c.bulk[i];
+  const rows=c.rows().filter(r=>t.sel.has(r.id)&&b.ok(r));
+  if(!rows.length){toast('Không có mục nào trong phần đã chọn phù hợp với thao tác này');return;}
+  let x;
+  if(b.ask){x=await ask(b.ask(rows.length));if(!x)return;}
+  const msg=b.run(rows,x);
+  t.sel.clear();persist();refresh();toast(msg);
+}
+function exportCSV(){
+  const c=CFG[CUR],rows=filtered();
+  const lines=[c.csvH,...rows.map(c.csv)].map(l=>l.map(v=>`"${String(v).replace(/"/g,'""')}"`).join(','));
+  const a=document.createElement('a');
+  a.href=URL.createObjectURL(new Blob(['\ufeff'+lines.join('\r\n')],{type:'text/csv;charset=utf-8'}));
+  a.download=`${CUR}-2026-11-20.csv`;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000);
+  log('Xuất dữ liệu',c.title+' ('+rows.length+' dòng)','dulieu');
+  toast(`Đã xuất ${rows.length} dòng ra tệp CSV`);
+}
+
+/* =============== đồng bộ ngược sang MachViec =============== */
+function syncJobToShared(j){
+  if(!MV||!MV.updateJob||!j.sharedJobId)return;
+  MV.updateJob(j.sharedJobId,{
+    status:mapAdminToSharedJobStatus(j.st),
+    moderationNote:j.note||''
+  });
+}
+
+/* =============== thao tác nghiệp vụ =============== */
+function lockEmp(e,reason){
+  e.st='locked';e.h=0;let g=0;
+  if(MV&&MV.updateAccountStatus&&e.mail)MV.updateAccountStatus(e.mail,'locked',reason||'');
+  JOBS.forEach(j=>{if(j.e===e.id&&(j.st==='live'||j.st==='pending')){j.st='removed';j.h=0;j.note='Nhà tuyển dụng bị khóa';syncJobToShared(j);g++;}});
+  log('Khóa nhà tuyển dụng',e.n+(reason?' ('+reason+')':''),'khoa');
+  return g;
+}
+async function doAction(d,t,id){
+  if(t==='emp'){
+    const e=empOf(id);
+    if(d==='verify'||d==='quick'){
+      e.st='verified';e.h=0;
+      if(MV&&MV.updateAccountStatus&&e.mail)MV.updateAccountStatus(e.mail,'active','');
+      log('Xác minh nhà tuyển dụng',e.n,'duyet');toast(`Đã xác minh ${e.n}`);
+    }
+    else if(d==='reject'){
+      const x=await ask({title:'Từ chối xác minh',text:`${esc(e.n)} sẽ nhận email nêu lý do và có thể nộp lại giấy tờ.`,fields:reasonFields('reject'),ok:'Từ chối xác minh',danger:true});
+      if(!x)return;e.st='rejected';e.h=0;log('Từ chối xác minh',e.n+' ('+x.reason+')','duyet');toast(`Đã từ chối xác minh ${e.n}`);
+    }
+    else if(d==='lock'){
+      const x=await ask({title:'Khóa tài khoản nhà tuyển dụng',text:`Tin đang hiển thị của ${esc(e.n)} sẽ bị gỡ ngay và mọi nhân viên của công ty không đăng nhập được.`,fields:reasonFields('lock'),ok:'Khóa tài khoản',danger:true});
+      if(!x)return;const g=lockEmp(e,x.reason);toast(`Đã khóa ${e.n}${g?` và gỡ ${g} tin`:''}`);
+    }
+    else if(d==='unlock'){
+      e.st='verified';
+      if(MV&&MV.updateAccountStatus&&e.mail)MV.updateAccountStatus(e.mail,'active','');
+      log('Mở khóa nhà tuyển dụng',e.n,'khoa');toast(`Đã mở khóa ${e.n}. Tin đã gỡ không tự đăng lại.`);
+    }
+    else if(d==='plan'){
+      const x=await ask({title:'Đổi gói dịch vụ',text:esc(e.n),fields:[{name:'plan',label:'Gói mới',type:'select',value:e.plan,options:Object.entries(PLAN).map(([k,v])=>[k,v[0]+(v[1]?' – '+vnd(v[1])+' mỗi tháng':' – 0 đ')])}],ok:'Đổi gói'});
+      if(!x)return;
+      if(PLANCNT[e.plan]>0)PLANCNT[e.plan]--;
+      e.plan=x.plan;
+      PLANCNT[e.plan]=(PLANCNT[e.plan]||0)+1;
+      log('Đổi gói dịch vụ',e.n+' sang '+PLAN[x.plan][0],'thanhtoan');toast(`Đã chuyển ${e.n} sang gói ${PLAN[x.plan][0]}`);
+    }
+    else if(d==='mail'){
+      const x=await ask({title:'Gửi email cho nhà tuyển dụng',text:`Người nhận: ${esc(e.who)} (${esc(e.mail)})`,fields:[{name:'sub',label:'Tiêu đề',required:true},{name:'msg',label:'Nội dung',type:'textarea',required:true}],ok:'Gửi email'});
+      if(!x)return;log('Gửi email',e.n,'dulieu');toast(`Đã gửi email tới ${e.mail}`);
+    }
+  }
+  else if(t==='cand'){
+    const c=CAND.find(x=>x.id===id);if(!c)return;
+    if(d==='lock'){
+      const x=await ask({title:'Khóa tài khoản ứng viên',text:`${esc(c.n)} sẽ không đăng nhập hoặc ứng tuyển được cho đến khi được mở khóa.`,fields:reasonFields('lock'),ok:'Khóa tài khoản',danger:true});
+      if(!x)return;c.st='locked';
+      if(MV&&MV.updateAccountStatus&&c.mail)MV.updateAccountStatus(c.mail,'locked',x.reason);
+      log('Khóa tài khoản ứng viên',c.n,'khoa');toast(`Đã khóa tài khoản ${c.n}`);
+    }
+    else if(d==='unlock'){
+      c.st='active';
+      if(MV&&MV.updateAccountStatus&&c.mail)MV.updateAccountStatus(c.mail,'active','');
+      log('Mở khóa tài khoản ứng viên',c.n,'khoa');toast(`Đã mở khóa tài khoản ${c.n}`);
+    }
+    else if(d==='verifymail'){log('Gửi lại email xác thực',c.n,'dulieu');toast(`Đã gửi lại email xác thực tới ${c.mail}`);}
+    else if(d==='reset'){log('Đặt lại mật khẩu ứng viên',c.n,'dulieu');toast(`Đã gửi liên kết đặt lại mật khẩu tới ${c.mail}`);}
+    else if(d==='erase'){
+      const x=await ask({title:'Xóa vĩnh viễn dữ liệu cá nhân',text:`Toàn bộ hồ sơ, CV và lịch sử ứng tuyển của ${esc(c.n)} sẽ bị xóa. Không thể hoàn tác.`,ok:'Xóa dữ liệu',danger:true,fields:[]});
+      if(!x)return;
+      REP.forEach(r=>{if(r.type==='cand'&&r.tid===c.id){r.targetName=c.n;if(r.st==='new'||r.st==='reviewing'){r.st='resolved';r.res='Đã xóa dữ liệu ứng viên theo yêu cầu';}}});
+      CAND.splice(CAND.indexOf(c),1);
+      log('Xóa dữ liệu cá nhân theo yêu cầu',c.n,'dulieu');toast('Đã xóa dữ liệu theo yêu cầu của ứng viên');refresh();closeDrawer();return;
+    }
+    else if(d==='decline'){
+      const x=await ask({title:'Từ chối yêu cầu xóa dữ liệu',text:'Chỉ từ chối khi pháp luật yêu cầu lưu giữ dữ liệu. Ứng viên sẽ nhận email giải thích.',fields:[{name:'note',label:'Căn cứ pháp lý',type:'textarea',required:true}],ok:'Từ chối yêu cầu'});
+      if(!x)return;c.st='active';c.h=0;log('Từ chối yêu cầu xóa dữ liệu',c.n,'dulieu');toast('Đã từ chối yêu cầu và gửi email giải thích');
+    }
+  }
+  else if(t==='job'){
+    const j=JOBS.find(x=>x.id===id),e=empOf(j.e);
+    if(d==='approve'||d==='quick'){
+      if(e.st!=='verified'){const x=await ask({title:'Nhà tuyển dụng chưa được xác minh',text:`${esc(e.n)} ${e.st==='pending'?'đang chờ xác minh':'chưa đạt xác minh'}. Vẫn đăng tin này?`,ok:'Vẫn duyệt và đăng',fields:[]});if(!x)return;}
+      j.st='live';j.h=0;j.note='';syncJobToShared(j);log('Duyệt tin tuyển dụng',j.t,'duyet');toast(`Đã duyệt và đăng “${j.t}”`);
+    }
+    else if(d==='revise'){
+      const x=await ask({title:'Yêu cầu chỉnh sửa tin',text:'Tin được chuyển về nhà tuyển dụng, chưa hiển thị cho ứng viên.',fields:[{name:'note',label:'Nội dung cần chỉnh sửa',type:'textarea',required:true}],ok:'Gửi yêu cầu'});
+      if(!x)return;j.st='revise';j.h=0;j.note=x.note;syncJobToShared(j);log('Yêu cầu chỉnh sửa tin',j.t,'duyet');toast('Đã gửi yêu cầu chỉnh sửa cho nhà tuyển dụng');
+    }
+    else if(d==='remove'){
+      const x=await ask({title:'Gỡ tin tuyển dụng',text:esc(j.t),fields:reasonFields('remove'),ok:'Gỡ tin',danger:true});
+      if(!x)return;j.st='removed';j.h=0;j.note=x.reason;syncJobToShared(j);log('Gỡ tin tuyển dụng',j.t+' ('+x.reason+')','duyet');toast(`Đã gỡ “${j.t}”`);
+    }
+    else if(d==='restore'){j.st='pending';j.h=0;syncJobToShared(j);log('Khôi phục tin về hàng chờ duyệt',j.t,'duyet');toast('Đã đưa tin về hàng chờ duyệt');}
+  }
+  else if(t==='rep'){
+    const r=REP.find(x=>x.id===id),name=repTarget(r);
+    if(d==='watch'){r.st='reviewing';log('Nhận xử lý báo cáo',name,'duyet');toast('Đã chuyển báo cáo sang đang xem xét');}
+    else if(d==='dismiss'){r.st='dismissed';r.h=0;r.res='Báo cáo không đủ căn cứ, đã bỏ qua';log('Bỏ qua báo cáo',name,'duyet');toast('Đã bỏ qua báo cáo');}
+    else if(d==='punish'){
+      const verb=r.type==='job'?'Gỡ tin':r.type==='emp'?'Khóa nhà tuyển dụng':'Khóa ứng viên';
+      const x=await ask({title:verb,text:`${esc(name)}. Lý do báo cáo: ${esc(r.reason)}.`,fields:[{name:'note',label:'Ghi chú gửi kèm cho người nhận (không bắt buộc)',type:'textarea'}],ok:verb,danger:true});
+      if(!x)return;
+      if(r.type==='job'){
+        const j=JOBS.find(y=>y.id===r.tid||(r.sharedJobId&&y.sharedJobId===r.sharedJobId));
+        if(j){j.st='removed';j.note=r.reason;syncJobToShared(j);}
+        r.res='Đã gỡ tin và thông báo cho nhà tuyển dụng';log('Gỡ tin theo báo cáo',name,'duyet');
+      }
+      else if(r.type==='emp'){const g=lockEmp(empOf(r.tid),r.reason);r.res=`Đã khóa tài khoản và gỡ ${g} tin đang đăng`;}
+      else{
+        const c=CAND.find(y=>y.id===r.tid);
+        if(c){c.st='locked';if(MV&&MV.updateAccountStatus&&c.mail)MV.updateAccountStatus(c.mail,'locked',r.reason);}
+        r.res='Đã khóa tài khoản ứng viên';log('Khóa ứng viên theo báo cáo',name,'khoa');
+      }
+      r.st='resolved';r.h=0;toast(r.res);
+    }
+  }
+  persist();
+  refresh();
+}
+async function txAct(d,id){
+  const x=TX.find(t=>t.id===id);
+  if(d==='ok'){x.st='ok';log('Xác nhận chuyển khoản',id,'thanhtoan');toast(`Đã xác nhận giao dịch ${id}`);}
+  else{
+    const emp=empOf(x.e);
+    const r=await ask({title:`Hoàn tiền giao dịch ${id}`,text:`Hoàn ${vnd(x.a)} về hình thức thanh toán ban đầu. ${esc(emp.n)} sẽ được chuyển về gói Miễn phí.`,fields:[{name:'note',label:'Lý do hoàn tiền',required:true}],ok:'Hoàn tiền',danger:true});
+    if(!r)return;
+    x.st='refund';
+    if(emp&&emp.id){
+      if(PLANCNT[emp.plan]>0)PLANCNT[emp.plan]--;
+      emp.plan='free';
+      PLANCNT.free++;
+    }
+    log('Hoàn tiền giao dịch',id,'thanhtoan');toast(`Đã hoàn tiền giao dịch ${id}`);
+  }
+  persist();
+  refresh();
+}
+
+/* =============== ngăn chi tiết =============== */
+let dr=null,lastFocus=null;
+const dl=rows=>`<dl>${rows.map(([k,v])=>`<dt>${k}</dt><dd>${v}</dd>`).join('')}</dl>`;
+const IC={y:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m5 12.5 4.2 4.2L19 7"/></svg>',n:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 7v6M12 17h.01"/></svg>'};
+const btns=(list,t,id)=>list.map(([d,l,cls],i)=>`<button type="button" class="btn ${cls||(i?'ghost':'')}" data-a="do" data-do="${d}" data-t="${t}" data-id="${id}">${l}</button>`).join('');
+function dEmp(e){
+  const jobs=JOBS.filter(j=>j.e===e.id);
+  const ck=[['Tên doanh nghiệp và mã số thuế khớp với giấy phép',e.chk[0]],['Email dùng tên miền của doanh nghiệp',e.chk[1]],['Website còn hoạt động và đúng thông tin',e.chk[2]]];
+  const acts=e.st==='pending'?[['verify','Xác minh nhà tuyển dụng'],['reject','Từ chối','ghost dg']]
+    :e.st==='verified'?[['lock','Khóa tài khoản','ghost dg'],['plan','Đổi gói','ghost'],['mail','Gửi email','ghost']]
+    :e.st==='locked'?[['unlock','Mở khóa tài khoản'],['mail','Gửi email','ghost']]
+    :[['verify','Xác minh lại'],['mail','Gửi email','ghost']];
+  return{tag:sp('emp',e.st),foot:btns(acts,'emp',e.id),body:`<h3 id="dr-title">${esc(e.n)}</h3><p class="when">${esc(e.ind)}, ${esc(e.city)}</p>`+
+   dl([['Mã số thuế',esc(e.mst)],['Người liên hệ',esc(e.who)],['Email',esc(e.mail)],['Gói dịch vụ',PLAN[e.plan][0]],['Tham gia',esc(e.joined)],['Tin đã đăng',e.jobs+' tin'],['Đã tuyển được',e.hires+' người']])+
+   `<h4>Kiểm tra thông tin</h4><ul class="checks">${ck.map(([t,v])=>`<li class="${v?'y':'n'}">${v?IC.y:IC.n}<span>${t}</span><em>${v?'Đạt':'Cần xem lại'}</em></li>`).join('')}</ul>`+
+   `<h4>Giấy tờ đã nộp</h4><ul class="mini"><li><span>Giấy chứng nhận đăng ký doanh nghiệp.pdf</span><span class="m">1,2 MB</span></li><li><span>Giấy ủy quyền người đại diện.pdf</span><span class="m">640 KB</span></li></ul>`+
+   `<h4>Tin tuyển dụng</h4>`+(jobs.length?`<ul class="mini">${jobs.map(j=>`<li><button type="button" class="link" data-a="open" data-t="job" data-id="${j.id}">${esc(j.t)}</button>${sp('job',j.st)}</li>`).join('')}</ul>`:'<p class="m">Chưa có tin nào trong hệ thống.</p>')};
+}
+function dCand(c){
+  const realApps=MV&&MV.getApplications?MV.getApplications().filter(a=>norm(a.email)===norm(c.mail)):[];
+  const live=JOBS.filter(j=>j.st==='live'),rec=['Đã nộp','Đã xem','Phỏng vấn','Không phù hợp'];
+  const apps=realApps.length
+    ? realApps.slice(0,5).map(a=>{const j=JOBS.find(x=>x.sharedJobId===a.jobId);const stMap={new:'Mới nhận',reviewing:'Đang xem xét',shortlisted:'Qua sàng lọc',interview:'Phỏng vấn',accepted:'Đã nhận',rejected:'Không phù hợp'};return `<li><span>${esc(j?j.t:'Vị trí #'+a.jobId)}<span class="m">${esc(j?empOf(j.e).n:'Mạch Việc')}</span></span><span class="m">${stMap[a.status]||a.status}</span></li>`;}).join('')
+    : (live.length?[...Array(Math.min(3,c.apps))].map((_,k)=>{const j=live[(c.id+k*3)%live.length];return `<li><span>${esc(j.t)}<span class="m">${esc(empOf(j.e).n)}</span></span><span class="m">${rec[(c.id+k)%4]}</span></li>`;}).join(''):'');
+  const acts=c.st==='active'?[['lock','Khóa tài khoản','ghost dg'],['reset','Đặt lại mật khẩu','ghost']]
+    :c.st==='unverified'?[['verifymail','Gửi lại email xác thực'],['lock','Khóa tài khoản','ghost dg']]
+    :c.st==='locked'?[['unlock','Mở khóa tài khoản']]
+    :[['erase','Xóa dữ liệu vĩnh viễn','danger'],['decline','Từ chối yêu cầu','ghost']];
+  return{tag:sp('cand',c.st),foot:btns(acts,'cand',c.id),body:`<h3 id="dr-title">${esc(c.n)}</h3><p class="when">${esc(c.f)}, ${esc(c.city)}</p>`+
+   (c.st==='deletion'?`<div class="flagbox"><b>Ứng viên yêu cầu xóa dữ liệu cá nhân</b><br>Đã chờ ${c.h} giờ. Hạn xử lý theo cấu hình là ${SET.dsr} giờ.</div>`:'')+
+   dl([['Email',esc(c.mail)],['Số điện thoại',c.phone],['Khu vực',esc(c.city)],['Tham gia',esc(c.joined)],['Hoạt động gần nhất',esc(c.last)],['Lượt ứng tuyển',c.apps],['Hoàn thiện hồ sơ',`${c.pct}%<div class="meter"><i style="width:${c.pct}%"></i></div>`]])+
+   `<p class="note-box">Số điện thoại được ẩn một phần. Xem đầy đủ cần quyền “Xem thông tin cá nhân của ứng viên” và sẽ được ghi vào nhật ký.</p>`+
+   `<h4>Ứng tuyển gần đây</h4>`+(apps?`<ul class="mini">${apps}</ul>`:'<p class="m">Ứng viên chưa ứng tuyển vị trí nào.</p>')};
+}
+function dJob(j){
+  const e=empOf(j.e);
+  const acts=j.st==='pending'?[['approve','Duyệt và đăng'],['revise','Yêu cầu chỉnh sửa','ghost'],['remove','Gỡ tin','ghost dg']]
+    :j.st==='live'?[['remove','Gỡ tin','ghost dg']]
+    :j.st==='revise'?[['approve','Duyệt và đăng'],['remove','Gỡ tin','ghost dg']]
+    :j.st==='removed'?[['restore','Đưa về hàng chờ duyệt','ghost']]:[];
+  const bad=j.fl.some(f=>/đặt cọc|Thu phí|nhạy cảm/i.test(f));
+  return{tag:sp('job',j.st),foot:acts.length?btns(acts,'job',j.id):'<span class="m">Không có thao tác nào cho tin này.</span>',body:`<h3 id="dr-title">${esc(j.t)}</h3><p class="when">${esc(e.n)}</p>`+
+   (j.fl.length?`<div class="flagbox${bad?' bad':''}"><b>Cần xem trước khi quyết định</b><ul>${j.fl.map(f=>`<li>${esc(f)}</li>`).join('')}</ul></div>`:'')+
+   dl([['Mức lương',esc(j.sal)],['Địa điểm',esc(j.city)],['Đăng lúc',esc(j.at)],['Nhà tuyển dụng',e.id?`<button type="button" class="link" data-a="open" data-t="emp" data-id="${e.id}">${esc(e.n)}</button>${sp('emp',e.st)}`:esc(e.n)]].concat(j.note?[['Ghi chú xử lý',esc(j.note)]]:[]))+
+   `<h4>Mô tả công việc</h4><p class="desc">${esc(j.d)}</p>`};
+}
+function dRep(r){
+  const name=repTarget(r),open=r.st==='new'||r.st==='reviewing';
+  const verb=r.type==='job'?'Gỡ tin':r.type==='emp'?'Khóa nhà tuyển dụng':'Khóa ứng viên';
+  const acts=open?[['punish',verb,'danger'],['dismiss','Bỏ qua báo cáo','ghost']].concat(r.st==='new'?[['watch','Nhận xử lý','ghost']]:[]):[];
+  const hasTarget=(r.type==='job'&&JOBS.some(x=>x.id===r.tid||(r.sharedJobId&&x.sharedJobId===r.sharedJobId)))||(r.type==='emp'&&EMP.some(x=>x.id===r.tid))||(r.type==='cand'&&CAND.some(x=>x.id===r.tid));
+  return{tag:sp('rep',r.st),foot:acts.length?btns(acts,'rep',r.id):'<span class="m">Báo cáo đã đóng.</span>',body:`<h3 id="dr-title">Báo cáo về ${esc(name)}</h3><p class="when">${TL[r.type]}</p>`+
+   dl([['Lý do',esc(r.reason)],['Người báo cáo',esc(r.by)],['Gửi lúc',esc(r.at)],['Mức độ',`<span class="sev ${r.sev}">${{high:'Cao',med:'Trung bình',low:'Thấp'}[r.sev]}</span>`]].concat(r.res?[['Kết quả xử lý',esc(r.res)]]:[]))+
+   `<h4>Đối tượng bị báo cáo</h4><ul class="mini"><li>${hasTarget?`<button type="button" class="link" data-a="open" data-t="${r.type}" data-id="${r.tid}">${esc(name)}</button><span class="m">Mở chi tiết</span>`:`<span class="m">${esc(name)} (không còn trong danh sách)</span>`}</li></ul>`};
+}
+function paintDrawer(){
+  if(!dr)return;
+  let o;
+  if(dr.t==='emp'){const e=EMP.find(x=>x.id===dr.id);if(!e){closeDrawer();return;}o=dEmp(e);}
+  else if(dr.t==='cand'){const c=CAND.find(x=>x.id===dr.id);if(!c){closeDrawer();return;}o=dCand(c);}
+  else if(dr.t==='job'){const j=JOBS.find(x=>x.id===dr.id);if(!j){closeDrawer();return;}o=dJob(j);}
+  else{const r=REP.find(x=>x.id===dr.id);if(!r){closeDrawer();return;}o=dRep(r);}
+  $('#dr-tag').innerHTML=o.tag;$('#dr-body').innerHTML=o.body;$('#dr-foot').innerHTML=o.foot;$('#dr-body').scrollTop=0;
+}
+function openDrawer(t,id){
+  const was=!!dr;dr={t,id};paintDrawer();
+  if(was)return;
+  lastFocus=document.activeElement;
+  $('#scrim').hidden=false;$('#drawer').hidden=false;
+  requestAnimationFrame(()=>{$('#drawer').classList.add('open');$('#scrim').classList.add('open');$('.dr-close').focus();});
+}
+function closeDrawer(){
+  if(!dr)return;dr=null;
+  $('#drawer').classList.remove('open');$('#scrim').classList.remove('open');
+  setTimeout(()=>{if(!dr){$('#drawer').hidden=true;$('#scrim').hidden=true;}},260);
+  if(lastFocus&&document.contains(lastFocus))lastFocus.focus();
+}
+
+/* =============== tổng quan =============== */
+function queues(){return[
+ {k:'emp',t:'Nhà tuyển dụng chờ xác minh',a:EMP.filter(e=>e.st==='pending'),v:'employers',f:'pending'},
+ {k:'job',t:'Tin tuyển dụng chờ duyệt',a:JOBS.filter(j=>j.st==='pending'),v:'jobs',f:'pending'},
+ {k:'rep',t:'Báo cáo vi phạm mới',a:REP.filter(r=>r.st==='new'),v:'reports',f:'new'},
+ {k:'cand',t:'Yêu cầu xóa dữ liệu cá nhân',a:CAND.filter(c=>c.st==='deletion'),v:'candidates',f:'deletion'}];}
+function workItems(){
+  const SLA=getSLA(),it=[];
+  EMP.filter(e=>e.st==='pending').forEach(e=>it.push({k:'emp',id:e.id,tag:'Nhà tuyển dụng',ti:e.n,m:`${e.ind}, ${e.city}. Mã số thuế ${e.mst}`,h:e.h,quick:'Xác minh'}));
+  JOBS.filter(j=>j.st==='pending').forEach(j=>it.push({k:'job',id:j.id,tag:'Tin tuyển dụng',ti:j.t,m:empOf(j.e).n+(j.fl.length?'. Cần xem: '+j.fl.join(', '):''),h:j.h,quick:'Duyệt'}));
+  REP.filter(r=>r.st==='new').forEach(r=>it.push({k:'rep',id:r.id,tag:'Báo cáo',ti:repTarget(r),m:r.reason,h:r.h}));
+  CAND.filter(c=>c.st==='deletion').forEach(c=>it.push({k:'cand',id:c.id,tag:'Dữ liệu cá nhân',ti:c.n,m:'Yêu cầu xóa toàn bộ dữ liệu cá nhân',h:c.h}));
+  return it.sort((a,b)=>b.h/SLA[b.k]-a.h/SLA[a.k]);
+}
+let seenOverview=false;
+function viewOverview(){
+  const SLA=getSLA(),Q=queues(),items=workItems(),total=items.length,over=items.filter(i=>i.h>SLA[i.k]).length,anim=seenOverview?'':' anim';seenOverview=true;
+  const cand7=sum(TR.cand.slice(-7)),emp7=sum(TR.emp.slice(-7)),mrr=PLANCNT.basic*PLAN.basic[1]+PLANCNT.pro*PLAN.pro[1],totalEmp=sum(Object.values(PLANCNT));
+  const q=Q.map(x=>{
+    const old=Math.max(0,...x.a.map(i=>i.h)),ratio=old/SLA[x.k],cls=!x.a.length?'':ratio>=1?'over':ratio>=.75?'warn':'';
+    const note=!x.a.length?'<span class="note good">Không còn việc tồn</span>'
+      :ratio>=1?`<span class="note bad">Cũ nhất chờ ${old} giờ, quá hạn ${old-SLA[x.k]} giờ</span>`
+      :`<span class="note ${ratio>=.75?'warn':'good'}">Cũ nhất chờ ${old} giờ, hạn xử lý ${SLA[x.k]} giờ</span>`;
+    return `<div class="q"><h2>${x.t}</h2><span class="big">${x.a.length}</span><div class="sla ${cls}${anim}" role="img" aria-label="Việc cũ nhất đã dùng ${Math.min(100,Math.round(ratio*100))}% thời hạn ${SLA[x.k]} giờ"><i style="width:${Math.min(100,ratio*100).toFixed(0)}%"></i></div>${note}<button type="button" class="btn ghost sm" data-a="go" data-v="${x.v}" data-f="${x.f}">Mở hàng chờ</button></div>`;
+  }).join('');
+  const work=items.slice(0,7).map(i=>{
+    const r=i.h/SLA[i.k],cls=r>=1?'over':r>=.75?'warn':'';
+    return `<li><div><span class="tagk k-${i.k}">${i.tag}</span><span class="ti">${esc(i.ti)}</span><span class="m">${esc(i.m)}</span></div><div class="rt"><span class="wait ${cls}">Chờ ${i.h} giờ${r>=1?', quá hạn':''}</span>${i.quick?`<button type="button" class="btn sm" data-a="do" data-do="quick" data-t="${i.k}" data-id="${i.id}">${i.quick}</button>`:''}<button type="button" class="btn ghost sm" data-a="open" data-t="${i.k}" data-id="${i.id}">Xem</button></div></li>`;
+  }).join('')||'<li><span class="m">Không còn việc nào đang chờ. Mọi hàng chờ đã được xử lý.</span></li>';
+  const health=HEALTH.map(h=>`<li><span class="dot ${h[1]==='slow'?'slow':''}" aria-hidden="true"></span><div><b>${h[0]}</b><span class="m">${h[2]}${h[3]?', '+h[3]:''}</span></div><span class="stt ${h[1]==='slow'?'slow':''}">${h[1]==='slow'?'Chậm':'Ổn định'}</span></li>`).join('');
+  const mix=Object.keys(PLAN).map((k,i)=>({k,c:PLANCNT[k],col:['#C9D3FF','#5C7BFF','#0B1F3A'][i]}));
+  const feed=LOG.slice(0,6).map(l=>`<li><time>${l.t}</time><span><b>${esc(l.who)}</b> ${l.act.charAt(0).toLowerCase()+l.act.slice(1)}: ${esc(l.obj)}</span></li>`).join('');
+  const actor=activeActorName().split(' ').slice(-1)[0];
+  return banner()+head(`Chào buổi sáng, ${esc(actor)}`,`Thứ Sáu, 20 tháng 11, 2026. Có ${total} việc đang chờ bạn${over?`, trong đó ${over} việc đã quá hạn xử lý`:''}.`,`<span class="select" role="note">30 ngày gần nhất</span><button type="button" class="btn" data-a="go" data-v="jobs" data-f="pending">Duyệt tin chờ</button>`)+
+  `<section aria-label="Hàng chờ xử lý"><div class="queue">${q}</div></section>`+
+  `<section class="block"><div class="row r-a"><div><h2>Việc cần xử lý trước</h2><p class="sub">Sắp theo mức độ gần hạn xử lý. Đang hiển thị ${Math.min(7,total)} trên ${total} việc.</p><ul class="work">${work}</ul></div>`+
+  `<div><h2>Tình trạng hệ thống</h2><p class="sub">Cập nhật lúc 07:30 hôm nay.</p><ul class="health">${health}</ul></div></div></section>`+
+  `<dl class="kpis" aria-label="Chỉ số hệ thống">`+
+   `<div class="kpi"><dt>Tài khoản đang hoạt động</dt><dd><span class="num">${num(18742)}</span><span class="note good">tăng 4,2% so với 30 ngày trước</span></dd></div>`+
+   `<div class="kpi"><dt>Nhà tuyển dụng</dt><dd><span class="num">${num(totalEmp)}</span><span class="note good">thêm ${emp7} trong 7 ngày qua</span></dd></div>`+
+   `<div class="kpi"><dt>Ứng viên</dt><dd><span class="num">${num(17458)}</span><span class="note good">thêm ${num(cand7)} trong 7 ngày qua</span></dd></div>`+
+   `<div class="kpi"><dt>Tin đang hiển thị</dt><dd><span class="num">${num(3906)}</span><span class="note warn">212 tin hết hạn trong 7 ngày tới</span></dd></div>`+
+   `<div class="kpi"><dt>Doanh thu tháng 11</dt><dd><span class="num">612<small>triệu đ</small></span><span class="note">đạt 71% mục tiêu 860 triệu</span></dd></div></dl>`+
+  `<section class="block"><div class="row r-b"><div><h2>Tài khoản mới mỗi ngày</h2><p class="sub">Cuối tuần luôn thấp hơn. Ngày cuối là hôm nay, số liệu còn cập nhật.</p>`+
+   `<div class="chips" role="group" aria-label="Chọn loại tài khoản"><button type="button" class="chip" data-a="trend" data-v="cand" aria-pressed="${trendKey==='cand'}">Ứng viên mới</button><button type="button" class="chip" data-a="trend" data-v="emp" aria-pressed="${trendKey==='emp'}">Nhà tuyển dụng mới</button></div>`+
+   `<div class="chart" id="trend"><div class="tip" id="trend-tip"></div></div></div>`+
+   `<div><h2>Gói dịch vụ</h2><p class="sub">Nhà tuyển dụng theo gói và doanh thu định kỳ.</p><div class="mix" role="img" aria-label="${mix.map(m=>PLAN[m.k][0]+' '+m.c).join(', ')}">${mix.map(m=>`<i style="width:${(m.c/totalEmp*100).toFixed(1)}%;background:${m.col}"></i>`).join('')}</div>`+
+   `<ul class="mixl">${mix.map(m=>`<li><i style="background:${m.col}"></i><span>${PLAN[m.k][0]}</span><span class="v">${num(m.c)}<small>${Math.round(m.c/totalEmp*100)}%</small></span></li>`).join('')}</ul>`+
+   `<p class="insight">Doanh thu định kỳ hàng tháng ước tính ${(mrr/1e6).toLocaleString('vi-VN',{maximumFractionDigits:1})} triệu đồng. Gói Doanh nghiệp chiếm ${Math.round(PLANCNT.pro/totalEmp*100)}% số tài khoản nhưng đóng ${Math.round(PLANCNT.pro*PLAN.pro[1]/mrr*100)}% doanh thu.</p></div></div></section>`+
+  `<section class="block"><h2>Hoạt động quản trị gần đây</h2><p class="sub">Sáu thao tác mới nhất của đội quản trị.</p><ul class="feed">${feed}</ul><button type="button" class="btn ghost sm" data-a="go" data-v="logs" data-f="all" style="margin-top:12px">Xem toàn bộ nhật ký</button></section>`;
+}
+let trendKey='cand';
+const nice=m=>{const p=Math.pow(10,Math.floor(Math.log10(m)));return[1,2,2.5,5,10].map(k=>k*p).find(v=>v>=m);};
+function drawTrend(){
+  const box=$('#trend');if(!box)return;
+  const vals=TR[trendKey],n=TR.n,W=640,H=260,l=40,r=10,t=12,b=30,mx=nice(Math.max(...vals)),step=(W-l-r)/(n-1);
+  const x=i=>l+i*step,y=v=>t+(1-v/mx)*(H-t-b),col=trendKey==='cand'?'#3355FF':'#14A89A',lab=trendKey==='cand'?'Ứng viên mới':'Nhà tuyển dụng mới';
+  const line=vals.map((v,i)=>`${i?'L':'M'}${x(i).toFixed(1)},${y(v).toFixed(1)}`).join('');
+  let s=`<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Biểu đồ đường ${lab.toLowerCase()} mỗi ngày trong 30 ngày, từ 22 tháng 10 đến 20 tháng 11"><defs><linearGradient id="ar" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${col}" stop-opacity=".2"/><stop offset="1" stop-color="${col}" stop-opacity="0"/></linearGradient></defs>`;
+  for(let i=0;i<n;i++){const d=TR.date(i).getDay();if(d===0||d===6)s+=`<rect x="${(x(i)-step/2).toFixed(1)}" y="${t}" width="${step.toFixed(1)}" height="${H-t-b}" fill="var(--soft)" opacity=".75"/>`;}
+  for(let k=0;k<=4;k++){const v=mx*k/4;s+=`<line x1="${l}" x2="${W-r}" y1="${y(v)}" y2="${y(v)}" stroke="var(--line)"/><text class="ax" x="${l-8}" y="${y(v)+4}" text-anchor="end">${Math.round(v*10)/10}</text>`;}
+  [0,7,14,21,29].forEach(i=>{const d=TR.date(i);s+=`<text class="ax" x="${x(i)}" y="${H-8}" text-anchor="${i===29?'end':'middle'}">${d.getDate()}/${d.getMonth()+1}</text>`;});
+  s+=`<path d="${line}L${x(n-1)},${y(0)}L${x(0)},${y(0)}Z" fill="url(#ar)"/><path d="${line}" fill="none" stroke="${col}" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"/>`;
+  s+=`<circle cx="${x(n-1)}" cy="${y(vals[n-1])}" r="4" fill="var(--surface)" stroke="${col}" stroke-width="2"/><g id="hv" style="display:none"><line id="hl" y1="${t}" y2="${H-b}" stroke="var(--ink)" stroke-opacity=".35"/><circle id="hc" r="4.5" fill="${col}" stroke="var(--surface)" stroke-width="2"/></g><rect id="ov" x="0" y="0" width="${W}" height="${H}" fill="transparent"/></svg>`;
+  const old=box.querySelector('svg');if(old)old.remove();
+  box.insertAdjacentHTML('afterbegin',s);
+  const svg=box.querySelector('svg'),tip=$('#trend-tip'),hv=$('#hv'),hl=$('#hl'),hc=$('#hc');
+  function showPoint(ev){
+    const rc=svg.getBoundingClientRect();
+    let i=Math.round(((ev.clientX-rc.left)/rc.width*W-l)/step);i=Math.max(0,Math.min(n-1,i));
+    hl.setAttribute('x1',x(i));hl.setAttribute('x2',x(i));hc.setAttribute('cx',x(i));hc.setAttribute('cy',y(vals[i]));hv.style.display='';
+    const d=TR.date(i);
+    tip.innerHTML=`<b>${DAYS[d.getDay()]}, ${d.getDate()}/${d.getMonth()+1}${i===n-1?' (đang cập nhật)':''}</b><span><i style="background:${col}"></i>${lab}: ${vals[i]}</span>`;
+    tip.style.left=Math.max(80,Math.min(rc.width-80,x(i)/W*rc.width))+'px';tip.style.top=(y(vals[i])/H*rc.height-12)+'px';tip.style.opacity=1;
+  }
+  const ov=$('#ov');ov.addEventListener('pointermove',showPoint);ov.addEventListener('pointerdown',showPoint);
+  ov.addEventListener('pointerleave',()=>{hv.style.display='none';tip.style.opacity=0;});
+}
+
+/* =============== gói dịch vụ (phần đầu trang) =============== */
+function plansHTML(){
+  const FEAT={free:['1 tin hiển thị cùng lúc','Tin hiển thị 15 ngày','Chỉ xem hồ sơ ứng tuyển'],basic:['5 tin hiển thị cùng lúc','Tin hiển thị 30 ngày','Tìm trong kho ứng viên, 50 lượt xem mỗi tháng'],pro:['Không giới hạn số tin','Ưu tiên hiển thị đầu kết quả','Báo cáo tuyển dụng và nhiều tài khoản nhân viên']};
+  return `<div class="plans">${Object.keys(PLAN).map(k=>`<div class="pl"><h3>${PLAN[k][0]}</h3><div class="price">${PLAN[k][1]?vnd(PLAN[k][1])+' <small>mỗi tháng</small>':'0 đ'}</div><ul>${FEAT[k].map(f=>`<li>${f}</li>`).join('')}</ul><div class="cnt2">${num(PLANCNT[k])} nhà tuyển dụng</div><button type="button" class="btn ghost sm" data-a="planedit" data-v="${k}">Chỉnh sửa giá</button></div>`).join('')}</div><h2 class="h2" style="margin-top:36px">Giao dịch gần đây</h2><p class="sub">Xác nhận chuyển khoản thủ công và hoàn tiền khi cần.</p>`;
+}
+
+/* =============== danh mục =============== */
+function viewCats(){
+  return banner()+head('Danh mục','Chỉnh sửa các danh sách dùng trong bộ lọc tìm việc, khi đăng tin và khi ứng viên tạo hồ sơ.')+
+  `<div class="cats">${Object.keys(CAT).map(k=>`<section><h2 class="h2">${CATMETA[k][0]}</h2><p class="sub">${CATMETA[k][1]}</p><ul class="catlist">${CAT[k].map((it,i)=>`<li><span>${esc(it[0])}</span><small>${num(it[1])} tin</small><button type="button" class="x-btn" data-a="catdel" data-k="${k}" data-i="${i}" aria-label="Xóa ${esc(it[0])}">&times;</button></li>`).join('')}</ul>`+
+  `<form class="inline" data-a="catadd" data-k="${k}"><label class="sr" for="ca-${k}">${CATMETA[k][2]}</label><input id="ca-${k}" placeholder="${CATMETA[k][2]}" required><button class="btn" type="submit">Thêm</button></form></section>`).join('')}</div>`;
+}
+
+/* =============== quản trị viên và phân quyền =============== */
+function viewAdmins(){
+  const AST={active:['ok','Đang hoạt động'],invited:['wait','Đã mời, chưa kích hoạt'],locked:['bad','Tạm khóa']};
+  const rows=ADM.map(a=>`<tr><td><div class="who">${av(a.n,a.id,false)}<div><b>${esc(a.n)}</b><span class="m">${esc(a.mail)}</span></div></div></td><td>${a.id===1?'Quản trị tối cao':`<select class="select" data-a="role" data-id="${a.id}" aria-label="Vai trò của ${esc(a.n)}">${ROLES.slice(1).map(r=>`<option value="${r[0]}"${a.role===r[0]?' selected':''}>${r[1]}</option>`).join('')}</select>`}</td><td>${a.tfa?'<span class="st ok">Đã bật</span>':'<span class="st wait">Chưa bật</span>'}</td><td>${a.last}</td><td><span class="st ${AST[a.st][0]}">${AST[a.st][1]}</span></td><td>${a.id===1?'<span class="m">Bạn</span>':a.st==='invited'?`<button type="button" class="btn ghost sm dg" data-a="adm" data-id="${a.id}">Thu hồi lời mời</button>`:a.st==='locked'?`<button type="button" class="btn ghost sm" data-a="adm" data-id="${a.id}">Mở khóa</button>`:`<button type="button" class="btn ghost dg sm" data-a="adm" data-id="${a.id}">Tạm khóa</button>`}</td></tr>`).join('');
+  const mx=PERMS.map((p,i)=>`<tr><td>${p[0]}</td>${p[1].map((v,j)=>`<td><input type="checkbox" data-a="perm" data-i="${i}" data-j="${j}" aria-label="${p[0]} cho ${ROLES[j][1]}"${v?' checked':''}${j===0?' disabled':''}></td>`).join('')}</tr>`).join('');
+  return banner()+head('Quản trị viên và phân quyền','Mời thành viên vào đội quản trị và quyết định mỗi vai trò được làm gì.',`<button type="button" class="btn" data-a="invite">Mời quản trị viên</button>`)+
+  `<div class="tbl-wrap"><table><thead><tr><th>Quản trị viên</th><th>Vai trò</th><th>Xác thực hai bước</th><th>Đăng nhập gần nhất</th><th>Trạng thái</th><th></th></tr></thead><tbody>${rows}</tbody></table></div>`+
+  `<section class="block"><h2>Quyền theo vai trò</h2><p class="sub">Quản trị tối cao luôn có đầy đủ quyền và không thể thay đổi. Mọi thay đổi được ghi vào nhật ký.</p><div class="tbl-wrap"><table class="mx"><thead><tr><th>Quyền</th>${ROLES.map(r=>`<th>${r[1]}</th>`).join('')}</tr></thead><tbody>${mx}</tbody></table></div></section>`;
+}
+
+/* =============== cấu hình =============== */
+function viewSettings(){
+  const d=DRAFT;
+  const row=(l,desc,ctl)=>`<div class="set-row"><div><b>${l}</b><span class="m">${desc}</span></div><div class="ctl">${ctl}</div></div>`;
+  const sw=(k,l)=>`<button type="button" class="sw" role="switch" aria-checked="${!!d[k]}" aria-label="${l}" data-a="sw" data-s="${k}"><span></span></button>`;
+  const sel=(k,opts,l)=>`<select class="select" data-s="${k}" aria-label="${l}">${opts.map(o=>`<option value="${o[0]}"${String(d[k])===String(o[0])?' selected':''}>${o[1]}</option>`).join('')}</select>`;
+  return banner()+head('Cấu hình hệ thống','Thay đổi có hiệu lực ngay sau khi bạn lưu và đồng bộ với toàn bộ trang người dùng.')+`<div class="set">`+
+  `<h2>Chung</h2>`+
+  row('Tên hiển thị của hệ thống','Xuất hiện trong email và tiêu đề trang.',`<input data-s="name" value="${esc(d.name)}" aria-label="Tên hiển thị của hệ thống">`)+
+  row('Email hỗ trợ','Địa chỉ nhận phản hồi từ nhà tuyển dụng và ứng viên.',`<input type="email" data-s="mail" value="${esc(d.mail)}" aria-label="Email hỗ trợ">`)+
+  row('Chế độ bảo trì','Khi bật, các trang nhà tuyển dụng và ứng viên sẽ hiển thị thông báo bảo trì hệ thống.',sw('maint','Chế độ bảo trì'))+
+  `<h2>Kiểm duyệt tin tuyển dụng</h2>`+
+  row('Tự động đăng tin','Tin mới của nhà tuyển dụng được đăng ngay nếu không chứa từ khóa nhạy cảm. Tắt mục này sẽ đưa mọi tin mới vào hàng chờ duyệt.',sw('auto','Tự động đăng tin'))+
+  row('Thời hạn duyệt tin','Tin chờ quá thời hạn sẽ hiện màu đỏ trong hàng chờ.',sel('sla',[[12,'12 giờ'],[24,'24 giờ'],[48,'48 giờ']],'Thời hạn duyệt tin'))+
+  row('Từ khóa nhạy cảm','Tin chứa các từ này sẽ bị giữ lại chờ duyệt và gắn dấu cần xem. Ngăn cách bằng dấu phẩy.',`<textarea rows="3" data-s="words" aria-label="Từ khóa nhạy cảm">${esc(d.words)}</textarea>`)+
+  `<h2>Bảo mật</h2>`+
+  row('Bắt buộc xác thực hai bước','Áp dụng cho mọi quản trị viên. Người chưa bật sẽ được yêu cầu thiết lập khi đăng nhập.',sw('tfa','Bắt buộc xác thực hai bước'))+
+  row('Tự đăng xuất sau','Khi không có thao tác trong khoảng thời gian này.',sel('idle',[[15,'15 phút'],[30,'30 phút'],[60,'60 phút']],'Thời gian tự đăng xuất'))+
+  row('Khóa tạm thời sau số lần đăng nhập sai','Tài khoản bị khóa 15 phút khi vượt quá số lần này.',sel('fails',[[3,'3 lần'],[5,'5 lần'],[10,'10 lần']],'Số lần đăng nhập sai'))+
+  `<h2>Email tự động</h2>`+
+  row('Báo khi tin được duyệt','Gửi email cho nhà tuyển dụng ngay khi tin được đăng.',sw('mailApproved','Báo khi tin được duyệt'))+
+  row('Nhắc ứng viên hoàn thiện hồ sơ','Gửi sau 3 ngày nếu hồ sơ dưới 60%.',sw('mailNudge','Nhắc ứng viên hoàn thiện hồ sơ'))+
+  row('Bản tin việc làm hằng tuần','Gửi vào sáng thứ Hai cho ứng viên đã đăng ký nhận.',sw('mailDigest','Bản tin việc làm hằng tuần'))+
+  `<h2>Dữ liệu cá nhân</h2>`+
+  row('Lưu hồ sơ ứng viên không hoạt động','Sau thời gian này, hệ thống gửi email báo trước rồi ẩn hồ sơ.',sel('keep',[[12,'12 tháng'],[24,'24 tháng'],[36,'36 tháng']],'Thời gian lưu hồ sơ'))+
+  row('Xử lý yêu cầu xóa dữ liệu trong','Tính từ lúc ứng viên gửi yêu cầu.',sel('dsr',[[48,'48 giờ'],[72,'72 giờ'],[168,'7 ngày']],'Thời gian xử lý yêu cầu xóa dữ liệu'))+
+  `<div class="savebar"><span id="dirty">Chưa có thay đổi</span><button type="button" class="btn ghost" data-a="setundo" disabled>Hoàn tác</button><button type="button" class="btn" data-a="setsave" disabled>Lưu thay đổi</button></div></div>`;
+}
+const isDirty=()=>Object.keys(SET).some(k=>String(DRAFT[k])!==String(SET[k]));
+function updDirty(){
+  const d=isDirty(),s=$('#dirty');if(!s)return;
+  s.textContent=d?'Có thay đổi chưa lưu':'Chưa có thay đổi';s.className=d?'on':'';
+  $$('[data-a="setundo"],[data-a="setsave"]').forEach(b=>{b.disabled=!d;});
+}
+
+/* =============== khung hiển thị =============== */
+const banner=()=>SET.maint?'<div class="banner" role="status">Hệ thống đang ở chế độ bảo trì. Các trang người dùng đang hiển thị thông báo bảo trì cho đến khi bạn tắt chế độ này trong Cấu hình.</div>':'';
+const VIEWS={
+ overview:{title:'Tổng quan',html:viewOverview,after:drawTrend},
+ employers:{title:'Nhà tuyển dụng',html:()=>viewList('employers'),after:drawRegion},
+ candidates:{title:'Ứng viên',html:()=>viewList('candidates'),after:drawRegion},
+ jobs:{title:'Tin tuyển dụng',html:()=>viewList('jobs'),after:drawRegion},
+ reports:{title:'Báo cáo vi phạm',html:()=>viewList('reports'),after:drawRegion},
+ plans:{title:'Gói và thanh toán',html:()=>viewList('tx'),after:drawRegion},
+ cats:{title:'Danh mục',html:viewCats},
+ admins:{title:'Quản trị viên',html:viewAdmins},
+ logs:{title:'Nhật ký hoạt động',html:()=>viewList('logs'),after:drawRegion},
+ settings:{title:'Cấu hình',html:viewSettings,after:updDirty}
+};
+const LISTKEY={employers:'employers',candidates:'candidates',jobs:'jobs',reports:'reports',plans:'tx',logs:'logs'};
+function applyAdminTheme(){
+  const theme=MV&&MV.getPrefs?MV.getPrefs().theme:'light';
+  document.documentElement.dataset.theme=theme==='dark'?'dark':'light';
+}
+function show(v){
+  if(!VIEWS[v])v='overview';
+  CUR=LISTKEY[v]||v;CUR_VIEW=v;
+  if(v==='settings')DRAFT=clone(SET);
+  $('#view').innerHTML=VIEWS[v].html();
+  if(VIEWS[v].after)VIEWS[v].after();
+  document.title=VIEWS[v].title+' – Quản trị '+(SET.name||'Mạch Việc');
+  drawNav();
+  drawAdminMe();
+}
+function refresh(){
+  drawNav();
+  drawAdminMe();
+  if(CUR_VIEW==='overview'){const y=window.scrollY;$('#view').innerHTML=viewOverview();drawTrend();window.scrollTo(0,y);}
+  else if(LISTKEY[CUR_VIEW])drawRegion();
+  else if(CUR_VIEW==='cats'||CUR_VIEW==='admins'){const y=window.scrollY;$('#view').innerHTML=VIEWS[CUR_VIEW].html();window.scrollTo(0,y);}
+  paintDrawer();
+}
+window.addEventListener('hashchange',()=>{show(location.hash.slice(1));$('#main').focus();window.scrollTo(0,0);});
+window.addEventListener('storage',ev=>{
+  if(ev.key==='mach-viec.preferences.v1'){applyAdminTheme();}
+  if(ev.key==='mach-viec.recruitment.v1'||ev.key==='mach-viec.accounts.v1'||ev.key==='mach-viec.admin.v1'){
+    loadState();
+    refresh();
+  }
+});
+
+/* =============== sự kiện =============== */
+document.addEventListener('click',async ev=>{
+  const el=ev.target.closest('[data-a]');
+  if(!el){
+    const tr=ev.target.closest('tr[data-t]');
+    if(tr&&!ev.target.closest('input,button,select,a,label'))openDrawer(tr.dataset.t,+tr.dataset.id);
+    if(ev.target.id==='scrim')closeDrawer();
+    return;
+  }
+  const a=el.dataset.a,t=T[CUR];
+  if(el.tagName==='FORM'||el.tagName==='SELECT')return;
+  switch(a){
+   case'theme':{
+     if(MV&&MV.setPrefs&&MV.getPrefs){
+       const next=MV.getPrefs().theme==='dark'?'light':'dark';
+       MV.setPrefs({theme:next});
+       applyAdminTheme();
+       toast(next==='dark'?'Đã chuyển sang giao diện tối':'Đã chuyển sang giao diện sáng');
+     }
+     break;
+   }
+   case'logout':{
+     if(MV&&MV.clearSession)MV.clearSession();
+     location.href='login.html?role=admin';
+     break;
+   }
+   case'open':openDrawer(el.dataset.t,+el.dataset.id);break;
+   case'close':closeDrawer();break;
+   case'go':closeDrawer();go(el.dataset.v,el.dataset.f);break;
+   case'chip':t.f=el.dataset.v;t.page=1;t.sel.clear();drawRegion(`[data-a="chip"][data-v="${el.dataset.v}"]`);break;
+   case'page':t.page+=+el.dataset.d;drawRegion(`[data-a="page"][data-d="${el.dataset.d}"]:not(:disabled)`);break;
+   case'sel':{const id=+el.dataset.id;el.checked?t.sel.add(id):t.sel.delete(id);drawRegion(`[data-a="sel"][data-id="${id}"]`);break;}
+   case'selall':{const c=CFG[CUR],size=c.size||8,sl=filtered().slice((t.page-1)*size,t.page*size);sl.forEach(r=>el.checked?t.sel.add(r.id):t.sel.delete(r.id));drawRegion('[data-a="selall"]');break;}
+   case'unsel':t.sel.clear();drawRegion();break;
+   case'bulk':bulkRun(+el.dataset.i);break;
+   case'clear':t.q='';t.f='all';t.x='all';t.page=1;{const q=$('#q');if(q)q.value='';const s=$('select[data-a="x"]');if(s)s.value='all';}drawRegion();break;
+   case'csv':exportCSV();break;
+   case'add':{
+     const x=await ask({title:'Thêm nhà tuyển dụng',text:'Tài khoản được tạo ở trạng thái chờ xác minh. Người liên hệ sẽ nhận email để kích hoạt.',ok:'Tạo tài khoản',fields:[
+       {name:'n',label:'Tên doanh nghiệp',required:true},{name:'mst',label:'Mã số thuế',required:true,pattern:'\\d{10}(-\\d{3})?',ph:'10 hoặc 13 chữ số'},
+       {name:'who',label:'Người liên hệ',required:true},{name:'mail',label:'Email người liên hệ',type:'email',required:true},
+       {name:'plan',label:'Gói dịch vụ',type:'select',options:Object.entries(PLAN).map(([k,v])=>[k,v[0]])}]});
+     if(!x)return;
+     const id=Math.max(0,...EMP.map(e=>e.id))+1;
+     EMP.unshift({id,n:x.n,s:x.n,ind:'Chưa cập nhật',city:'Chưa cập nhật',mst:x.mst,who:x.who,mail:x.mail,plan:x.plan,st:'pending',jobs:0,hires:0,joined:'20/11/2026',h:0,chk:[1,1,1]});
+     PLANCNT[x.plan]=(PLANCNT[x.plan]||0)+1;
+     log('Tạo tài khoản nhà tuyển dụng',x.n,'duyet');refresh();toast(`Đã tạo tài khoản và gửi email kích hoạt tới ${x.mail}`);break;}
+   case'do':doAction(el.dataset.do,el.dataset.t,+el.dataset.id);break;
+   case'tx':txAct(el.dataset.do,el.dataset.id);break;
+   case'trend':trendKey=el.dataset.v;$$('[data-a="trend"]').forEach(b=>b.setAttribute('aria-pressed',String(b===el)));drawTrend();break;
+   case'planedit':{
+     const k=el.dataset.v;
+     if(k==='free'){toast('Gói Miễn phí luôn có giá 0 đồng');break;}
+     const x=await ask({title:`Chỉnh sửa giá gói ${PLAN[k][0]}`,text:'Giá mới chỉ áp dụng cho lần gia hạn và đăng ký sau. Gói đang dùng giữ nguyên giá đến hết kỳ.',fields:[{name:'p',label:'Giá mỗi tháng (đồng)',type:'number',min:0,value:PLAN[k][1],required:true}],ok:'Lưu giá mới'});
+     if(!x)return;PLAN[k][1]=+x.p;log('Đổi giá gói dịch vụ',PLAN[k][0]+': '+vnd(+x.p),'thanhtoan');show('plans');toast(`Đã cập nhật giá gói ${PLAN[k][0]}`);break;}
+   case'catdel':{
+     const k=el.dataset.k,i=+el.dataset.i,it=CAT[k][i];
+     const x=await ask({title:`Xóa “${esc(it[0])}”`,text:it[1]?`${num(it[1])} tin đang dùng mục này sẽ chuyển sang “Khác” hoặc để trống.`:'Mục này chưa được dùng ở đâu.',ok:'Xóa mục',danger:true,fields:[]});
+     if(!x)return;CAT[k].splice(i,1);log('Xóa mục danh mục',CATMETA[k][0]+': '+it[0],'cauhinh');refresh();toast(`Đã xóa “${it[0]}”`);break;}
+   case'invite':{
+     const x=await ask({title:'Mời quản trị viên',text:'Người được mời nhận email kích hoạt và phải bật xác thực hai bước khi đăng nhập lần đầu.',ok:'Gửi lời mời',fields:[{name:'n',label:'Họ và tên',required:true},{name:'mail',label:'Email',type:'email',required:true},{name:'role',label:'Vai trò',type:'select',options:ROLES.slice(1)}]});
+     if(!x)return;ADM.push({id:Math.max(0,...ADM.map(a=>a.id))+1,n:x.n,mail:x.mail,role:x.role,tfa:0,last:'Chưa đăng nhập',st:'invited'});
+     log('Mời quản trị viên',`${x.n} (${ROLES.find(r=>r[0]===x.role)[1]})`,'cauhinh');refresh();toast(`Đã gửi lời mời tới ${x.mail}`);break;}
+   case'adm':{
+     const idx=ADM.findIndex(a=>a.id===+el.dataset.id),m=ADM[idx];
+     if(m.st==='invited'){ADM.splice(idx,1);log('Thu hồi lời mời quản trị',m.n,'cauhinh');toast(`Đã thu hồi lời mời của ${m.n}`);}
+     else if(m.st==='active'){
+       const x=await ask({title:'Tạm khóa quản trị viên',text:`${esc(m.n)} sẽ bị đăng xuất ngay và không đăng nhập lại được cho đến khi bạn mở khóa.`,ok:'Tạm khóa',danger:true,fields:[]});
+       if(!x)return;m.st='locked';log('Tạm khóa quản trị viên',m.n,'khoa');toast(`Đã tạm khóa ${m.n}`);
+     } else {m.st='active';log('Mở khóa quản trị viên',m.n,'khoa');toast(`Đã mở khóa ${m.n}`);}
+     refresh();break;}
+   case'sw':DRAFT[el.dataset.s]=!DRAFT[el.dataset.s];el.setAttribute('aria-checked',String(!!DRAFT[el.dataset.s]));updDirty();break;
+   case'setundo':DRAFT=clone(SET);show('settings');toast('Đã hoàn tác thay đổi chưa lưu');break;
+   case'setsave':{
+     const changed=Object.keys(SET).filter(k=>String(SET[k])!==String(DRAFT[k])).length;
+     Object.assign(SET,clone(DRAFT));log('Thay đổi cấu hình hệ thống',changed+' mục','cauhinh');show('settings');toast('Đã lưu cấu hình hệ thống');break;}
+  }
+});
+document.addEventListener('submit',ev=>{
+  const f=ev.target.closest('form[data-a="catadd"]');if(!f)return;
+  ev.preventDefault();
+  const k=f.dataset.k,v=$('input',f).value.trim();if(!v)return;
+  if(CAT[k].some(i=>norm(i[0])===norm(v))){toast(`“${v}” đã có trong danh sách`);return;}
+  CAT[k].push([v,0]);log('Thêm mục danh mục',CATMETA[k][0]+': '+v,'cauhinh');refresh();toast(`Đã thêm “${v}”`);
+  const ni=$(`#ca-${k}`);if(ni)ni.focus();
+});
+document.addEventListener('input',ev=>{
+  const el=ev.target;
+  if(el.id==='q'){T[CUR].q=el.value;T[CUR].page=1;drawRegion();}
+  else if(el.dataset.s&&el.tagName!=='BUTTON'){DRAFT[el.dataset.s]=el.value;updDirty();}
+});
+document.addEventListener('change',ev=>{
+  const el=ev.target,a=el.dataset.a;
+  if(a==='x'){T[CUR].x=el.value;T[CUR].page=1;drawRegion();}
+  else if(a==='role'){const m=ADM.find(x=>x.id===+el.dataset.id);m.role=el.value;log('Đổi vai trò quản trị viên',`${m.n} thành ${ROLES.find(r=>r[0]===el.value)[1]}`,'cauhinh');toast(`Đã đổi vai trò của ${m.n}`);}
+  else if(a==='perm'){const p=PERMS[+el.dataset.i],j=+el.dataset.j;p[1][j]=el.checked?1:0;log('Đổi phân quyền',`${p[0]} cho ${ROLES[j][1]}: ${el.checked?'cho phép':'bỏ quyền'}`,'cauhinh');toast('Đã cập nhật quyền');}
+});
+document.addEventListener('keydown',ev=>{
+  if(!dr)return;
+  if(ev.key==='Escape'&&!$('#dlg').open){closeDrawer();return;}
+  if(ev.key==='Tab'&&!$('#dlg').open){
+    const f=$$('button:not(:disabled),[href],input,select,textarea',$('#drawer'));
+    if(!f.length)return;
+    const first=f[0],last=f[f.length-1];
+    if(ev.shiftKey&&document.activeElement===first){ev.preventDefault();last.focus();}
+    else if(!ev.shiftKey&&document.activeElement===last){ev.preventDefault();first.focus();}
+  }
+});
+
+applyAdminTheme();
+loadState();
+['jobs','reports'].forEach(k=>{if(CFG[k].f0)T[k].f=CFG[k].f0;});
+show(location.hash.slice(1));
+</script>
+</body>
+</html>

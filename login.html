@@ -26,9 +26,14 @@ body[data-role="employer"]{
   --accent:#3355FF; --accent-ink:#ffffff;
   --bg:#F3F5F8; --surface:#ffffff; --ink:#0F1B2D; --muted:#5B6B80; --line:#DCE2EA; --soft:#E9EDF3; --danger:#E04B55;
 }
+body[data-role="admin"]{
+  --brand:#0B1F3A; --brand-ink:#ffffff; --brand-accent:#3CCB8E;
+  --accent:#14A89A; --accent-ink:#ffffff;
+  --bg:#F3F5F8; --surface:#ffffff; --ink:#0F1B2D; --muted:#5B6B80; --line:#DCE2EA; --soft:#E9EDF3; --danger:#E04B55;
+}
 body[data-theme="dark"]{color-scheme:dark}
 body[data-theme="dark"][data-role="candidate"]{--bg:#0c1b1a;--surface:#132826;--ink:#e6f1ed;--muted:#9bb3ad;--line:#26413e;--soft:#193632;--danger:#ff8f84}
-body[data-theme="dark"][data-role="employer"]{--bg:#101722;--surface:#182231;--ink:#e8eef7;--muted:#9baac0;--line:#2b394b;--soft:#243247;--danger:#ff858d}
+body[data-theme="dark"][data-role="employer"],body[data-theme="dark"][data-role="admin"]{--bg:#101722;--surface:#182231;--ink:#e8eef7;--muted:#9baac0;--line:#2b394b;--soft:#243247;--danger:#ff858d}
 
 /* ===== khung 2 cột ===== */
 .login{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);min-height:100vh}
@@ -49,7 +54,7 @@ body[data-theme="dark"][data-role="employer"]{--bg:#101722;--surface:#182231;--i
 /* ===== cột form ===== */
 .form-panel{display:grid;place-items:center;padding:clamp(22px,4vw,48px)}
 .form-card{width:min(440px,100%);display:grid;gap:16px}
-.role-tabs{display:grid;grid-template-columns:1fr 1fr;background:var(--soft);border-radius:12px;padding:4px;gap:4px}
+.role-tabs{display:grid;grid-template-columns:repeat(3,1fr);background:var(--soft);border-radius:12px;padding:4px;gap:4px}
 .role-tabs button{border:0;background:none;border-radius:9px;padding:10px;font-weight:600;cursor:pointer;color:var(--muted)}
 .role-tabs button[aria-selected="true"]{background:var(--surface);color:var(--ink);box-shadow:0 1px 3px rgba(0,0,0,.14)}
 .form-head h2{margin:0;font-size:1.5rem;letter-spacing:-.02em}
@@ -120,6 +125,7 @@ dialog p{margin:0 0 16px;color:var(--muted);font-size:.93rem}
       <div class="role-tabs" role="tablist" aria-label="Chọn vai trò đăng nhập">
         <button type="button" role="tab" id="tab-candidate" aria-selected="true" data-role-tab="candidate"><span data-vi="Ứng viên" data-en="Candidate">Ứng viên</span></button>
         <button type="button" role="tab" id="tab-employer" aria-selected="false" data-role-tab="employer"><span data-vi="Nhà tuyển dụng" data-en="Employer">Nhà tuyển dụng</span></button>
+        <button type="button" role="tab" id="tab-admin" aria-selected="false" data-role-tab="admin"><span data-vi="Quản trị" data-en="Admin">Quản trị</span></button>
       </div>
 
       <form id="authForm" novalidate>
@@ -170,6 +176,7 @@ dialog p{margin:0 0 16px;color:var(--muted);font-size:.93rem}
         <div class="demo-btns">
           <button type="button" data-fill="candidate" data-vi="Điền form Ứng viên" data-en="Fill candidate form">Điền form Ứng viên</button>
           <button type="button" data-fill="employer" data-vi="Điền form Nhà tuyển dụng" data-en="Fill employer form">Điền form Nhà tuyển dụng</button>
+          <button type="button" data-fill="admin" data-vi="Điền form Quản trị" data-en="Fill admin form">Điền form Quản trị</button>
         </div>
       </div>
     </div>
@@ -219,6 +226,19 @@ dialog p{margin:0 0 16px;color:var(--muted);font-size:.93rem}
       target: 'recruitment-dashboard.html',
       demo: 'ntd@demo.vn',
       title: { vi: 'Đăng nhập · Mạch Việc', en: 'Sign in · Mach Viec' }
+    },
+    admin: {
+      brand: 'Mạch <b>Việc</b> · Quản trị',
+      headline: { vi: 'Kiểm duyệt nội dung và vận hành hệ thống an toàn', en: 'Moderate content and keep the platform safe' },
+      copy: { vi: 'Xác minh nhà tuyển dụng, duyệt tin trước khi hiển thị, xử lý báo cáo vi phạm và cấu hình quy tắc hệ thống.', en: 'Verify employers, moderate job posts, resolve reports, and configure system rules.' },
+      stats: {
+        vi: ['Theo dõi hàng chờ kiểm duyệt và hạn xử lý SLA', 'Quét tự động từ khóa nhạy cảm trên tin mới đăng', 'Quản lý danh mục, phân quyền và nhật ký hoạt động'],
+        en: ['Monitor moderation queues and SLA deadlines', 'Auto-scan sensitive keywords on new job posts', 'Manage categories, role permissions, and audit logs']
+      },
+      roleLabel: { vi: 'quản trị viên', en: 'administrator' },
+      target: 'admin.html',
+      demo: 'admin@demo.vn',
+      title: { vi: 'Đăng nhập · Quản trị Mạch Việc', en: 'Sign in · Mach Viec Admin' }
     }
   };
 
@@ -246,6 +266,7 @@ dialog p{margin:0 0 16px;color:var(--muted);font-size:.93rem}
 
   function applyRole(value) {
     role = value;
+    if (value === 'admin') mode = 'login';
     document.body.dataset.role = value;
     document.querySelectorAll('[data-role-tab]').forEach(tab => tab.setAttribute('aria-selected', String(tab.dataset.roleTab === value)));
     const data = ROLES[value], l = lang();
@@ -255,18 +276,19 @@ dialog p{margin:0 0 16px;color:var(--muted);font-size:.93rem}
     $('#brandHeadline').textContent = data.headline[l];
     $('#brandCopy').textContent = data.copy[l];
     $('#brandStats').innerHTML = data.stats[l].map(item =>
-      '<li><svg width="18" height="18" viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="9" fill="rgba(255,255,255,.14)"/><path d="M6 10.2l2.6 2.6L14 7.4" fill="none" stroke="' + (value === 'candidate' ? '#f2b632' : '#7d94ff') + '" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>' + item + '</li>'
+      '<li><svg width="18" height="18" viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="9" fill="rgba(255,255,255,.14)"/><path d="M6 10.2l2.6 2.6L14 7.4" fill="none" stroke="' + (value === 'candidate' ? '#f2b632' : value === 'admin' ? '#3CCB8E' : '#7d94ff') + '" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>' + item + '</li>'
     ).join('');
     $('#demoEmail').textContent = data.demo;
     document.title = data.title[l];
     applyMode();
   }
   function applyMode() {
-    const isRegister = mode === 'register';
+    const isRegister = mode === 'register' && role !== 'admin';
     $('#fieldName').hidden = !isRegister;
     $('#fieldConfirm').hidden = !isRegister;
     $('#fieldCompany').hidden = !(isRegister && role === 'employer');
     $('#rowLogin').hidden = isRegister;
+    $('.switch-mode').hidden = role === 'admin';
     $('#formTitle').textContent = isRegister ? tr('Tạo tài khoản', 'Create account') : tr('Đăng nhập', 'Sign in');
     $('#formSub').textContent = isRegister
       ? tr('Tạo tài khoản miễn phí, chỉ mất một phút.', 'Create a free account, it takes a minute.')
@@ -329,11 +351,16 @@ dialog p{margin:0 0 16px;color:var(--muted);font-size:.93rem}
       setAlert(tr('Email hoặc mật khẩu chưa đúng. Dùng nhanh tài khoản dùng thử ở khung bên dưới.', 'Email or password is incorrect. Use one of the demo accounts below.'));
       return;
     }
+    if (account.locked) {
+      setAlert(tr('Tài khoản này đã bị quản trị viên khóa' + (account.reason ? ': ' + account.reason : '.'), 'This account has been locked by an administrator' + (account.reason ? ': ' + account.reason : '.')));
+      return;
+    }
     D.setSession({ role: account.role, name: account.name, email: account.email, company: account.company || null });
     location.href = next || ROLES[account.role].target;
   });
 
-  applyRole(params.get('role') === 'employer' ? 'employer' : 'candidate');
+  const initialRole = params.get('role');
+  applyRole(initialRole === 'employer' || initialRole === 'admin' ? initialRole : 'candidate');
 })();
 </script>
 </body>

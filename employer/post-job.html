@@ -36,6 +36,12 @@
 document.addEventListener('DOMContentLoaded', () => {
   const D = window.MachViec, UI = window.MachViecUI, form = document.getElementById('job-form'), query = new URLSearchParams(location.search), id = query.get('id');
   const tr = (vi, en) => D.getPrefs().language === 'en' ? en : vi;
+  const locSel = document.getElementById('location');
+  if (D.getAdminCategories) {
+    (D.getAdminCategories().loc || []).forEach(([locName]) => {
+      if (locName && !Array.from(locSel.options).some(opt => opt.value === locName)) locSel.add(new Option(locName, locName));
+    });
+  }
   const today = new Date(); today.setMinutes(today.getMinutes() - today.getTimezoneOffset());
   document.getElementById('deadline').min = today.toISOString().slice(0, 10);
   const existing = id && D.getJobs().find(job => String(job.id) === id);
@@ -53,9 +59,22 @@ document.addEventListener('DOMContentLoaded', () => {
     const deadline = new Date(values.deadline + 'T23:59:59');
     if (deadline < new Date()) { form.elements.deadline.setCustomValidity(tr('Hạn nhận hồ sơ phải là hôm nay hoặc trong tương lai.', 'The deadline must be today or in the future.')); form.elements.deadline.reportValidity(); form.elements.deadline.setCustomValidity(''); return; }
     const action = event.submitter && event.submitter.value === 'draft' ? 'draft' : 'publish';
+    let targetStatus = 'draft', flags = [], moderationNote = '';
+    if (action === 'publish') {
+      const settings = D.getAdminSettings ? D.getAdminSettings() : { auto: true };
+      const text = [values.title, values.description, values.requirements, values.benefits, values.skills].join(' ');
+      const matched = D.scanSensitiveWords ? D.scanSensitiveWords(text) : [];
+      if (matched.length) flags.push('Từ khóa cần xem: ' + matched.join(', '));
+      if (matched.length || !settings.auto) {
+        targetStatus = 'pending';
+        moderationNote = matched.length ? 'Tin có từ khóa nhạy cảm, đang chờ quản trị viên duyệt.' : 'Đang chờ quản trị viên duyệt trước khi hiển thị.';
+      } else {
+        targetStatus = 'open';
+      }
+    }
     try {
-      D.saveJob({ id: existing ? existing.id : undefined, title: values.title.trim(), department: values.department, location: values.location, type: values.type, level: values.level, salaryMin: min, salaryMax: max, headcount: Number(values.headcount), deadline: values.deadline, description: values.description.trim(), requirements: values.requirements.trim(), benefits: values.benefits.trim(), skills: values.skills.split(',').map(value => value.trim()).filter(Boolean), status: action === 'draft' ? 'draft' : 'open' });
-      location.href = 'jobs.html?saved=' + action;
+      D.saveJob({ id: existing ? existing.id : undefined, title: values.title.trim(), department: values.department, location: values.location, type: values.type, level: values.level, salaryMin: min, salaryMax: max, headcount: Number(values.headcount), deadline: values.deadline, description: values.description.trim(), requirements: values.requirements.trim(), benefits: values.benefits.trim(), skills: values.skills.split(',').map(value => value.trim()).filter(Boolean), status: targetStatus, flags: flags, moderationNote: moderationNote });
+      location.href = 'jobs.html?saved=' + (targetStatus === 'pending' ? 'pending' : action);
     } catch (error) { UI.notify(error.message); }
   });
 });
