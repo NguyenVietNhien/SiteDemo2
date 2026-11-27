@@ -131,6 +131,22 @@ form.apply textarea{min-height:96px;resize:vertical}
 .end{display:flex;justify-content:flex-end;gap:8px;margin-top:4px}
 .toast{position:fixed;left:50%;bottom:calc(20px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:12px 20px;border-radius:10px;z-index:9;display:none}
 .toast.show{display:block}
+.reviews-box{margin-top:22px;padding-top:16px;border-top:1px solid var(--line)}
+.review-item{background:var(--soft);border-radius:10px;padding:10px 12px;margin-top:8px;font-size:.9rem}
+.review-item .rv-head{display:flex;justify-content:space-between;font-weight:600;margin-bottom:4px}
+.review-form{display:grid;gap:8px;margin-top:12px;background:var(--bg);padding:12px;border-radius:10px;border:1px solid var(--line)}
+.review-form .rv-row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.review-form select,.review-form input,.review-form textarea{padding:8px 10px;border:1px solid var(--line);border-radius:8px;background:var(--surface);font-size:.9rem}
+.review-form textarea{width:100%;min-height:60px;resize:vertical}
+.app-actions{grid-column:1/-1;display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:4px}
+.chat-thread{max-height:300px;overflow-y:auto;display:flex;flex-direction:column;gap:8px;padding:10px;background:var(--bg);border:1px solid var(--line);border-radius:10px}
+.chat-msg{max-width:85%;padding:8px 12px;border-radius:10px;font-size:.92rem;line-height:1.4}
+.chat-msg.me{align-self:flex-end;background:var(--pine);color:var(--on-pine)}
+.chat-msg.other{align-self:flex-start;background:var(--soft);color:var(--ink)}
+.chat-msg small{display:block;font-size:.75rem;opacity:.75;margin-bottom:2px}
+.offer-card{background:var(--soft);border-radius:10px;padding:14px;display:grid;gap:8px;font-size:.94rem}
+.offer-card div{display:flex;justify-content:space-between;gap:12px;border-bottom:1px dashed var(--line);padding-bottom:6px}
+.offer-card div:last-child{border-bottom:0;padding-bottom:0}
 footer{border-top:1px solid var(--line);padding:24px 0;color:var(--muted);font-size:.9rem}
 
 @media (max-width:1020px){
@@ -291,6 +307,26 @@ footer{border-top:1px solid var(--line);padding:24px 0;color:var(--muted);font-s
     </div>
   </form>
 </dialog>
+<dialog id="chatDlg">
+  <form class="apply" id="chatForm" method="dialog">
+    <h2 id="chatTitle">Trao đổi với nhà tuyển dụng</h2>
+    <div class="chat-thread" id="chatThread"></div>
+    <div class="row" style="grid-template-columns:1fr auto">
+      <input name="message" placeholder="Nhập tin nhắn cho nhà tuyển dụng..." required autocomplete="off">
+      <button type="submit" class="btn alt sm">Gửi</button>
+    </div>
+    <div class="end">
+      <button type="button" class="btn ghost sm" id="chatClose">Đóng</button>
+    </div>
+  </form>
+</dialog>
+<dialog id="offerViewDlg">
+  <div class="apply">
+    <h2 id="offerViewTitle">Thư mời làm việc</h2>
+    <div class="offer-card" id="offerViewBody"></div>
+    <div class="end" id="offerViewActs"></div>
+  </div>
+</dialog>
 <div class="toast" id="toast" role="status"></div>
 
 <script src="assets/recruitment-store.js"></script>
@@ -342,20 +378,30 @@ function render(){
 }
 function detail(j){
   var done=applied(j.id);
+  var reviews=(window.MachViec&&window.MachViec.getJobReviews)?window.MachViec.getJobReviews(j.id):[];
+  var avg=reviews.length?(reviews.reduce(function(s,r){return s+r.rating},0)/reviews.length).toFixed(1):null;
+  var rvHtml='<div class="reviews-box"><h4>Đánh giá công ty & tin tuyển dụng'+(avg?' ('+avg+'★ · '+reviews.length+')':'')+'</h4>'+
+    (reviews.length?reviews.map(function(r){return '<div class="review-item"><div class="rv-head"><span>'+esc(r.author)+'</span><span>'+'★'.repeat(r.rating)+'☆'.repeat(5-r.rating)+'</span></div><div>'+esc(r.comment)+'</div></div>'}).join(""):'<p class="co" style="margin:6px 0">Chưa có đánh giá nào cho tin này.</p>')+
+    '<form class="review-form" data-review-form="'+j.id+'"><div class="rv-row"><select name="rating" aria-label="Số sao"><option value="5">5 ★ Rất tốt</option><option value="4">4 ★ Tốt</option><option value="3">3 ★ Bình thường</option><option value="2">2 ★ Chưa hài lòng</option><option value="1">1 ★ Kém</option></select><input name="author" placeholder="Tên của bạn (tùy chọn)" style="flex:1"></div><textarea name="comment" placeholder="Chia sẻ trải nghiệm ứng tuyển hoặc đánh giá về công ty..." required></textarea><div class="end"><button type="submit" class="btn sm alt">Gửi đánh giá</button></div></form></div>';
   return '<h2>'+j.t+'</h2><div class="co">'+j.c+' · '+j.l+'</div>'+
   '<ul class="meta"><li class="pay">'+pay(j)+'</li><li>'+j.ty+'</li><li>'+j.lv+'</li></ul>'+
   '<div class="acts"><button class="btn sm alt" data-apply="'+j.id+'"'+(done?' disabled':'')+'>'+(done?'Đã ứng tuyển':'Ứng tuyển ngay')+'</button>'+
   '<button class="btn sm ghost" data-save="'+j.id+'" aria-pressed="'+(!!saved[j.id])+'">'+(saved[j.id]?'Bỏ lưu':'Lưu việc')+'</button>'+
+  '<button class="btn sm ghost" data-share="'+j.id+'">Chia sẻ</button>'+
   '<button class="btn sm ghost" data-report="'+j.id+'" style="margin-left:auto">Báo cáo tin</button></div>'+
   '<h4>Mô tả công việc</h4><p>'+j.about+'</p><h4>Yêu cầu</h4><ul>'+j.req.map(function(x){return '<li>'+x+'</li>'}).join("")+'</ul>'+
   '<h4>Quyền lợi</h4><ul>'+j.ben.map(function(x){return '<li>'+x+'</li>'}).join("")+'</ul>'+
-  '<h4>Kỹ năng</h4><ul class="meta" style="padding:0">'+j.tags.map(function(x){return '<li>'+x+'</li>'}).join("")+'</ul>';
+  '<h4>Kỹ năng</h4><ul class="meta" style="padding:0">'+j.tags.map(function(x){return '<li>'+x+'</li>'}).join("")+'</ul>'+rvHtml;
 }
 function appRow(a){
   var j=JOBS.filter(function(x){return x.id===a.id})[0];
   if(!j)return "";
-  return '<div class="app"><div><strong>'+j.t+'</strong><div class="co">'+j.c+' · Nộp ngày '+a.date+'</div></div><span class="status ok">'+STEPS[a.step]+'</span>'+
-  '<ol class="steps">'+STEPS.map(function(s,i){return '<li class="'+(i<=a.step?'on':'')+'">'+s+'</li>'}).join("")+'</ol></div>';
+  var threadKey=a.sharedAppId?a.sharedAppId:("demo-job-"+a.id);
+  var offerBadge=a.offer?'<span class="status'+(a.offer.status==="declined"?" no":" ok")+'">'+(a.offer.status==="accepted"?"Đã nhận thư mời":a.offer.status==="declined"?"Đã từ chối thư mời":"Có thư mời làm việc")+'</span>':"";
+  var offerBtn=a.offer?'<button type="button" class="btn sm alt" data-offer-app="'+esc(a.sharedAppId||"")+'" data-offer-job="'+j.id+'">Xem thư mời làm việc</button>':"";
+  return '<div class="app"><div><strong>'+j.t+'</strong><div class="co">'+j.c+' · Nộp ngày '+a.date+'</div></div><div style="display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end">'+offerBadge+'<span class="status ok">'+STEPS[a.step]+'</span></div>'+
+  '<ol class="steps">'+STEPS.map(function(s,i){return '<li class="'+(i<=a.step?'on':'')+'">'+s+'</li>'}).join("")+'</ol>'+
+  '<div class="app-actions"><button type="button" class="btn sm ghost" data-chat-thread="'+esc(threadKey)+'" data-chat-title="'+esc(j.t+' · '+j.c)+'">Nhắn tin với NTD</button>'+offerBtn+'</div></div>';
 }
 function toast(m){var t=$("#toast");t.textContent=m;t.classList.add("show");clearTimeout(toast.h);toast.h=setTimeout(function(){t.classList.remove("show")},2600)}
 function tab(n){
@@ -563,15 +609,130 @@ render();
     if(b){D.clearSession();location.href="login.html";}
   });
   syncSharedJobs();
+  var sharedJobParam=new URLSearchParams(location.search).get("job");
+  if(sharedJobParam&&JOBS.some(function(j){return String(j.id)===String(sharedJobParam)})){cur=Number(sharedJobParam);}
+  function syncSharedApps(){
+    D.getApplications().forEach(function(a){
+      var id=Number(a.jobId); if(!JOBS.some(function(j){return j.id===id}))return;
+      var when=new Date(a.appliedAt),step={new:0,reviewing:1,shortlisted:1,interview:2,accepted:3,rejected:3}[a.status]||0;
+      var existing=apps.filter(function(item){return item.sharedAppId===a.id||item.id===id})[0];
+      if(existing){
+        existing.sharedAppId=a.id;
+        existing.step=step;
+        existing.offer=a.offer||null;
+      }else{
+        apps.unshift({id:id,sharedAppId:a.id,step:step,offer:a.offer||null,date:when.getDate()+"/"+(when.getMonth()+1)+"/"+when.getFullYear()});
+      }
+    });
+  }
+  syncSharedApps();
+
+  /* Chia sẻ bài ứng tuyển */
+  document.addEventListener("click",function(e){
+    var sh=e.target.closest("[data-share]");
+    if(!sh)return;
+    var jid=+sh.dataset.share, j=JOBS.filter(function(x){return x.id===jid})[0];
+    if(!j)return;
+    var url=location.href.split("?")[0]+"?job="+jid;
+    if(navigator.share){
+      navigator.share({title:j.t+" - "+j.c,text:"Xem tin tuyển dụng: "+j.t,url:url}).catch(function(){});
+    }else if(navigator.clipboard&&navigator.clipboard.writeText){
+      navigator.clipboard.writeText(url).then(function(){toast("Đã sao chép liên kết chia sẻ tin tuyển dụng");}).catch(function(){toast("Liên kết chia sẻ: "+url);});
+    }else{
+      toast("Liên kết chia sẻ: "+url);
+    }
+  });
+
+  /* Đánh giá công ty / tin tuyển dụng */
+  document.addEventListener("submit",function(e){
+    var rf=e.target.closest("[data-review-form]");
+    if(!rf||!D.addJobReview)return;
+    e.preventDefault();
+    var jid=rf.getAttribute("data-review-form");
+    var s=D.getSession?D.getSession():null;
+    D.addJobReview({
+      jobId:jid,
+      rating:rf.elements.rating.value,
+      author:rf.elements.author.value.trim()||(s&&s.name)||"Ứng viên",
+      comment:rf.elements.comment.value.trim()
+    });
+    render();
+    toast("Đã gửi đánh giá của bạn.");
+  });
+
+  /* Chat trao đổi với nhà tuyển dụng */
+  var activeThread=null;
+  function renderChat(){
+    if(!activeThread||!D.getMessages)return;
+    var list=D.getMessages(activeThread);
+    var box=document.getElementById("chatThread");
+    box.innerHTML=list.length?list.map(function(m){
+      var t=new Date(m.sentAt).toLocaleTimeString("vi-VN",{hour:"2-digit",minute:"2-digit"});
+      return '<div class="chat-msg '+(m.senderRole==="candidate"?"me":"other")+'"><small>'+esc(m.senderName)+' · '+t+'</small>'+esc(m.text)+'</div>';
+    }).join(""):'<p class="co" style="margin:6px 0;text-align:center">Chưa có tin nhắn nào. Hãy bắt đầu cuộc trò chuyện với nhà tuyển dụng.</p>';
+    box.scrollTop=box.scrollHeight;
+  }
+  document.addEventListener("click",function(e){
+    var cb=e.target.closest("[data-chat-thread]");
+    if(!cb)return;
+    activeThread=cb.dataset.chatThread;
+    document.getElementById("chatTitle").textContent="Trao đổi: "+(cb.dataset.chatTitle||"");
+    renderChat();
+    document.getElementById("chatDlg").showModal();
+  });
+  document.getElementById("chatClose").onclick=function(){activeThread=null;document.getElementById("chatDlg").close();};
+  document.getElementById("chatForm").addEventListener("submit",function(e){
+    e.preventDefault();
+    if(!activeThread||!D.sendMessage)return;
+    var input=e.target.elements.message, text=input.value.trim();
+    if(!text)return;
+    var s=D.getSession?D.getSession():null;
+    D.sendMessage({threadKey:activeThread,senderRole:"candidate",senderName:(s&&s.name)||"Ứng viên",text:text});
+    input.value="";
+    renderChat();
+  });
+
+  /* Xem & phản hồi thư mời làm việc */
+  var activeOfferAppId=null;
+  document.addEventListener("click",function(e){
+    var ob=e.target.closest("[data-offer-app]");
+    if(!ob)return;
+    var appId=ob.dataset.offerApp, jid=+ob.dataset.offerJob;
+    var a=apps.filter(function(x){return (appId&&x.sharedAppId===appId)||x.id===jid})[0];
+    var j=JOBS.filter(function(x){return x.id===jid})[0];
+    if(!a||!a.offer)return;
+    activeOfferAppId=a.sharedAppId;
+    document.getElementById("offerViewTitle").textContent="Thư mời làm việc: "+(j?j.t:"");
+    var stText=a.offer.status==="accepted"?"Đã chấp nhận":a.offer.status==="declined"?"Đã từ chối":"Đang chờ phản hồi";
+    document.getElementById("offerViewBody").innerHTML=
+      '<div><span>Công ty</span><strong>'+esc(j?j.c:"Mạch Việc")+'</strong></div>'+
+      '<div><span>Mức lương đề xuất</span><strong>'+esc(a.offer.salary||"—")+'</strong></div>'+
+      '<div><span>Ngày nhận việc dự kiến</span><strong>'+esc(a.offer.startDate||"—")+'</strong></div>'+
+      '<div><span>Địa điểm / Hình thức</span><strong>'+esc(a.offer.location||"—")+'</strong></div>'+
+      '<div><span>Hạn phản hồi</span><strong>'+esc(a.offer.deadline||"—")+'</strong></div>'+
+      '<div><span>Trạng thái</span><strong>'+stText+'</strong></div>'+
+      (a.offer.note?'<div><span>Ghi chú</span><strong>'+esc(a.offer.note)+'</strong></div>':"");
+    var acts=document.getElementById("offerViewActs");
+    acts.innerHTML='<button type="button" class="btn ghost sm" id="offerViewClose">Đóng</button>'+
+      (a.offer.status==="pending"&&activeOfferAppId?'<button type="button" class="btn ghost sm" data-offer-reply="declined" style="color:var(--danger)">Từ chối</button><button type="button" class="btn alt sm" data-offer-reply="accepted">Chấp nhận thư mời</button>':"");
+    document.getElementById("offerViewDlg").showModal();
+  });
+  document.addEventListener("click",function(e){
+    if(e.target.id==="offerViewClose"){document.getElementById("offerViewDlg").close();return;}
+    var rep=e.target.closest("[data-offer-reply]");
+    if(!rep||!activeOfferAppId||!D.respondOffer)return;
+    var decision=rep.dataset.offerReply;
+    D.respondOffer(activeOfferAppId,decision);
+    syncSharedApps();
+    render();
+    document.getElementById("offerViewDlg").close();
+    toast(decision==="accepted"?"Chúc mừng! Bạn đã chấp nhận thư mời làm việc.":"Bạn đã từ chối thư mời làm việc.");
+  });
+
   window.addEventListener("storage",function(ev){
     if(ev.key==="mach-viec.preferences.v1"){document.documentElement.dataset.theme=D.getPrefs().theme;}
     if(ev.key==="mach-viec.admin.v1"){renderMaint();syncCategories();}
-    if(ev.key==="mach-viec.recruitment.v1"){syncSharedJobs();render();}
-  });
-  D.getApplications().forEach(function(a){
-    var id=Number(a.jobId); if(!JOBS.some(function(j){return j.id===id})||apps.some(function(item){return item.id===id}))return;
-    var when=new Date(a.appliedAt),step={new:0,reviewing:1,shortlisted:1,interview:2,accepted:3,rejected:3}[a.status]||0;
-    apps.unshift({id:id,step:step,date:when.getDate()+"/"+(when.getMonth()+1)+"/"+when.getFullYear()});
+    if(ev.key==="mach-viec.recruitment.v1"){syncSharedJobs();syncSharedApps();render();if(activeThread)renderChat();}
   });
   document.addEventListener("submit",function(event){
     if(event.target.id!=="applyForm")return;
@@ -581,6 +742,7 @@ render();
     if(file&&file.size>5*1024*1024){event.preventDefault();event.stopImmediatePropagation();toast("CV không được vượt quá 5 MB.");return;}
     var result=D.addApplication({jobId:id,name:form.elements.name.value.trim(),phone:form.elements.phone.value.trim(),email:form.elements.email.value.trim(),cvName:file?file.name:"",note:form.elements.note.value.trim()});
     if(result&&result.duplicate){event.preventDefault();event.stopImmediatePropagation();toast("Bạn đã nộp hồ sơ cho vị trí này bằng email đó.");}
+    else if(result&&result.id){setTimeout(function(){syncSharedApps();render();},50);}
   },true);
   render();
 })();

@@ -7,19 +7,77 @@
 <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700&family=Bricolage+Grotesque:wght@500;600;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="../assets/recruitment-shell.css">
 <script src="../assets/recruitment-store.js"></script><script defer src="../assets/recruitment-shell.js"></script>
+<style>
+.export-actions{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+@media print{
+  #sidebar-root,.actions,footer,.toast{display:none!important}
+  .app{display:block!important}
+  .main{padding:0!important;max-width:none!important}
+  .card,.kpi-card{break-inside:avoid;box-shadow:none!important}
+}
+</style>
 </head>
 <body data-root="../" data-page="report">
 <div class="app"><div id="sidebar-root"></div><main class="main">
-  <header class="page-head"><div><p class="eyebrow" data-vi="Phân tích nhân sự" data-en="Recruiting analytics">Phân tích nhân sự</p><h1 data-vi="Báo cáo tuyển dụng" data-en="Recruitment reports">Báo cáo tuyển dụng</h1><p data-vi="Số liệu được tổng hợp từ tin tuyển dụng và hồ sơ ứng viên trong hệ thống." data-en="Metrics are calculated from job posts and applications in this workspace.">Số liệu được tổng hợp từ tin tuyển dụng và hồ sơ ứng viên trong hệ thống.</p></div><div class="actions"><select id="period" class="form-control" style="width:auto"><option value="all" data-vi="Toàn thời gian" data-en="All time">Toàn thời gian</option><option value="30" data-vi="30 ngày gần đây" data-en="Last 30 days">30 ngày gần đây</option><option value="7" data-vi="7 ngày gần đây" data-en="Last 7 days">7 ngày gần đây</option></select></div></header>
+  <header class="page-head"><div><p class="eyebrow" data-vi="Phân tích nhân sự" data-en="Recruiting analytics">Phân tích nhân sự</p><h1 data-vi="Báo cáo tuyển dụng" data-en="Recruitment reports">Báo cáo tuyển dụng</h1><p data-vi="Số liệu được tổng hợp từ tin tuyển dụng và hồ sơ ứng viên trong hệ thống." data-en="Metrics are calculated from job posts and applications in this workspace.">Số liệu được tổng hợp từ tin tuyển dụng và hồ sơ ứng viên trong hệ thống.</p></div><div class="actions export-actions"><select id="period" class="form-control" style="width:auto"><option value="all" data-vi="Toàn thời gian" data-en="All time">Toàn thời gian</option><option value="30" data-vi="30 ngày gần đây" data-en="Last 30 days">30 ngày gần đây</option><option value="7" data-vi="7 ngày gần đây" data-en="Last 7 days">7 ngày gần đây</option></select><button type="button" class="btn secondary small" id="export-csv" data-vi="Xuất .CSV" data-en="Export .CSV">Xuất .CSV</button><button type="button" class="btn secondary small" id="export-txt" data-vi="Xuất .TXT" data-en="Export .TXT">Xuất .TXT</button><button type="button" class="btn small" id="export-pdf" data-vi="Xuất .PDF" data-en="Export .PDF">Xuất .PDF</button></div></header>
   <section class="grid kpi-grid" id="report-kpis"></section>
   <div class="report-grid"><section class="card"><h2 data-vi="Tiến độ xử lý hồ sơ" data-en="Application pipeline">Tiến độ xử lý hồ sơ</h2><p class="sub" data-vi="Số hồ sơ đang ở mỗi bước tuyển dụng." data-en="Applications at each recruiting stage.">Số hồ sơ đang ở mỗi bước tuyển dụng.</p><div class="chart-bars" id="funnel"></div></section><section class="card"><h2 data-vi="Nguồn hồ sơ" data-en="Application sources">Nguồn hồ sơ</h2><p class="sub" data-vi="Số hồ sơ nhận được theo vị trí đăng tuyển." data-en="Applications received by job post.">Số hồ sơ nhận được theo vị trí đăng tuyển.</p><div class="list" id="job-breakdown"></div></section></div>
   <section class="card" style="margin-top:16px"><h2 data-vi="Hoạt động gần đây" data-en="Recent activity">Hoạt động gần đây</h2><p class="sub" data-vi="Các vị trí có nhiều hồ sơ và số lượng ứng viên cần xem xét." data-en="Posts with the most applicants and those needing review.">Các vị trí có nhiều hồ sơ và số lượng ứng viên cần xem xét.</p><div class="table-wrap" style="border:0"><table style="min-width:560px"><thead><tr><th data-vi="Vị trí" data-en="Job">Vị trí</th><th data-vi="Tổng hồ sơ" data-en="Applications">Tổng hồ sơ</th><th data-vi="Đang chờ xem xét" data-en="Awaiting review">Đang chờ xem xét</th><th data-vi="Tỷ lệ qua sàng lọc" data-en="Shortlist rate">Tỷ lệ qua sàng lọc</th></tr></thead><tbody id="report-table"></tbody></table></div></section>
   <footer data-vi="Báo cáo chỉ tính hồ sơ đã nộp cho các tin trong kho dữ liệu chung." data-en="Reports count applications submitted to posts in the shared workspace.">Báo cáo chỉ tính hồ sơ đã nộp cho các tin trong kho dữ liệu chung.</footer>
-</main></div>
+</main></div><div class="toast" id="toast" role="status" aria-live="polite"></div>
 <script>
 document.addEventListener('DOMContentLoaded', () => {
   const D = window.MachViec, UI = window.MachViecUI, $ = selector => document.querySelector(selector), tr = (vi, en) => D.getPrefs().language === 'en' ? en : vi;
   const stages = [['new', 'Mới nhận', 'New'], ['reviewing', 'Đang xem xét', 'In review'], ['shortlisted', 'Qua sàng lọc', 'Shortlisted'], ['interview', 'Phỏng vấn', 'Interview'], ['accepted', 'Đã nhận', 'Accepted'], ['rejected', 'Không phù hợp', 'Declined']];
+  function getSnapshot() {
+    const jobs = D.getJobs(), apps = D.getApplications(), period = Number($('#period').value), since = period ? Date.now() - period * 86400000 : 0;
+    const filtered = apps.filter(app => new Date(app.appliedAt).getTime() >= since);
+    const ordered = jobs.map(job => ({ job, count: filtered.filter(app => String(app.jobId) === String(job.id)).length })).sort((a, b) => b.count - a.count);
+    return { jobs, filtered, ordered };
+  }
+  function downloadFile(filename, content, mime) {
+    const blob = new Blob([content], { type: mime });
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    a.download = filename;
+    a.click();
+    setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+  }
+  $('#export-csv').addEventListener('click', () => {
+    const { filtered, ordered } = getSnapshot();
+    const header = [tr('Vị trí', 'Position'), tr('Phòng ban', 'Department'), tr('Trạng thái', 'Status'), tr('Tổng hồ sơ', 'Applications'), tr('Đang chờ xem xét', 'Awaiting review'), tr('Tỷ lệ qua sàng lọc (%)', 'Shortlist rate (%)')];
+    const rows = ordered.map(({ job, count }) => {
+      const list = filtered.filter(app => String(app.jobId) === String(job.id));
+      const need = list.filter(app => ['new', 'reviewing'].includes(app.status)).length;
+      const passed = list.filter(app => ['shortlisted', 'interview', 'accepted'].includes(app.status)).length;
+      return [job.title, job.department, job.status, count, need, count ? Math.round(passed / count * 100) : 0];
+    });
+    const csv = '\uFEFF' + [header, ...rows].map(r => r.map(v => '"' + String(v).replace(/"/g, '""') + '"').join(',')).join('\r\n');
+    downloadFile('bao-cao-tuyen-dung-' + new Date().toISOString().slice(0, 10) + '.csv', csv, 'text/csv;charset=utf-8');
+    UI.notify(tr('Đã xuất báo cáo định dạng .CSV', 'Exported .CSV report'));
+  });
+  $('#export-txt').addEventListener('click', () => {
+    const { jobs, filtered, ordered } = getSnapshot();
+    const lines = [
+      tr('BÁO CÁO TUYỂN DỤNG - MẠCH VIỆC', 'RECRUITMENT REPORT - MACH VIEC'),
+      tr('Ngày xuất: ', 'Exported: ') + new Date().toLocaleString('vi-VN'),
+      tr('Tin đang tuyển: ', 'Open jobs: ') + jobs.filter(j => j.status === 'open').length,
+      tr('Tổng hồ sơ trong kỳ: ', 'Applications in period: ') + filtered.length,
+      '',
+      tr('CHI TIẾT THEO VỊ TRÍ:', 'BREAKDOWN BY POSITION:'),
+      ...ordered.map(({ job, count }, i) => {
+        const list = filtered.filter(app => String(app.jobId) === String(job.id));
+        const need = list.filter(app => ['new', 'reviewing'].includes(app.status)).length;
+        const passed = list.filter(app => ['shortlisted', 'interview', 'accepted'].includes(app.status)).length;
+        return (i + 1) + '. ' + job.title + ' (' + job.department + ') - ' + tr('Hồ sơ: ', 'Apps: ') + count + ' | ' + tr('Chờ xử lý: ', 'Pending: ') + need + ' | ' + tr('Qua sàng lọc: ', 'Shortlisted: ') + (count ? Math.round(passed / count * 100) : 0) + '%';
+      })
+    ];
+    downloadFile('bao-cao-tuyen-dung-' + new Date().toISOString().slice(0, 10) + '.txt', lines.join('\r\n'), 'text/plain;charset=utf-8');
+    UI.notify(tr('Đã xuất báo cáo định dạng .TXT', 'Exported .TXT report'));
+  });
+  $('#export-pdf').addEventListener('click', () => {
+    window.print();
+  });
   function draw() {
     const jobs = D.getJobs(), apps = D.getApplications(), period = Number($('#period').value), since = period ? Date.now() - period * 86400000 : 0;
     const filtered = apps.filter(app => new Date(app.appliedAt).getTime() >= since);

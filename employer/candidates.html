@@ -7,7 +7,7 @@
 <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700&family=Bricolage+Grotesque:wght@500;600;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="../assets/recruitment-shell.css">
 <script src="../assets/recruitment-store.js"></script><script defer src="../assets/recruitment-shell.js"></script>
-<style>.tabs{display:flex;gap:7px;border-bottom:1px solid var(--line);margin-bottom:17px}.tab{border:0;border-bottom:2px solid transparent;background:none;color:var(--muted);padding:9px 13px;font-weight:600;cursor:pointer}.tab[aria-selected="true"]{border-color:var(--cobalt);color:var(--cobalt)}.application-card{display:grid;grid-template-columns:minmax(0,1fr) 190px;gap:12px;background:var(--surface);border:1px solid var(--line);border-radius:11px;padding:16px}.application-card+.application-card{margin-top:10px}.application-card h3{font:600 16px var(--display);margin:0}.application-card p{margin:4px 0;color:var(--muted);font-size:12px}.application-card textarea{width:100%;min-height:55px;margin-top:8px}.application-actions{display:grid;align-content:start;gap:8px}.application-actions select{width:100%;padding:8px;border:1px solid var(--line);border-radius:8px;background:var(--surface)}.candidate-tools{display:grid;grid-template-columns:minmax(200px,1.5fr) repeat(2,minmax(160px,.8fr));gap:8px;margin-bottom:15px}.save-candidate{white-space:nowrap}.saved-mark{color:var(--amber);font-weight:700}.cv-hint{font-size:11px;color:var(--muted);margin:12px 0}.candidate-card .candidate-bottom{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-top:12px}.match-label{font-size:11px;color:var(--muted);margin-top:3px}@media(max-width:700px){.application-card{grid-template-columns:1fr}.application-actions{grid-template-columns:1fr 1fr}.candidate-tools{grid-template-columns:1fr}.tabs{overflow:auto}.tab{white-space:nowrap}}</style>
+<style>.tabs{display:flex;gap:7px;border-bottom:1px solid var(--line);margin-bottom:17px}.tab{border:0;border-bottom:2px solid transparent;background:none;color:var(--muted);padding:9px 13px;font-weight:600;cursor:pointer}.tab[aria-selected="true"]{border-color:var(--cobalt);color:var(--cobalt)}.application-card{display:grid;grid-template-columns:minmax(0,1fr) 210px;gap:12px;background:var(--surface);border:1px solid var(--line);border-radius:11px;padding:16px}.application-card+.application-card{margin-top:10px}.application-card h3{font:600 16px var(--display);margin:0}.application-card p{margin:4px 0;color:var(--muted);font-size:12px}.application-card textarea{width:100%;min-height:55px;margin-top:8px}.application-actions{display:grid;align-content:start;gap:8px}.application-actions select{width:100%;padding:8px;border:1px solid var(--line);border-radius:8px;background:var(--surface)}.candidate-tools{display:grid;grid-template-columns:minmax(200px,1.5fr) repeat(2,minmax(160px,.8fr));gap:8px;margin-bottom:15px}.save-candidate{white-space:nowrap}.saved-mark{color:var(--amber);font-weight:700}.cv-hint{font-size:11px;color:var(--muted);margin:12px 0}.candidate-card .candidate-bottom{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-top:12px;flex-wrap:wrap}.match-label{font-size:11px;color:var(--muted);margin-top:3px}.mv-dialog{border:1px solid var(--line);border-radius:14px;padding:0;width:min(500px,94vw);background:var(--surface);color:var(--ink)}.mv-dialog::backdrop{background:rgba(11,31,58,.45)}.mv-dialog-body{padding:20px;display:grid;gap:12px}.mv-dialog-body h2{margin:0;font:600 18px var(--display)}.chat-thread{max-height:280px;overflow-y:auto;display:flex;flex-direction:column;gap:8px;padding:10px;background:var(--bg);border:1px solid var(--line);border-radius:10px}.chat-msg{max-width:85%;padding:8px 11px;border-radius:10px;font-size:13px;line-height:1.4}.chat-msg.me{align-self:flex-end;background:var(--cobalt);color:#fff}.chat-msg.other{align-self:flex-start;background:var(--surface);border:1px solid var(--line)}.chat-msg small{display:block;font-size:10px;opacity:.75;margin-bottom:2px}.dialog-actions{display:flex;justify-content:flex-end;gap:8px;margin-top:4px}.offer-badge{font-size:11px;padding:4px 8px;border-radius:6px;background:var(--bg);border:1px solid var(--line);color:var(--ink)}@media(max-width:700px){.application-card{grid-template-columns:1fr}.application-actions{grid-template-columns:1fr 1fr}.candidate-tools{grid-template-columns:1fr}.tabs{overflow:auto}.tab{white-space:nowrap}}</style>
 </head>
 <body data-root="../" data-page="people">
 <div class="app"><div id="sidebar-root"></div><main class="main">
@@ -17,7 +17,37 @@
   <section id="search-view" role="tabpanel" hidden><div class="card" style="margin-bottom:15px"><h2 data-vi="Tìm ứng viên theo tiêu chí" data-en="Search candidates">Tìm ứng viên theo tiêu chí</h2><p class="sub" data-vi="Điểm phù hợp dựa trên kỹ năng, chức danh, địa điểm và số năm kinh nghiệm." data-en="Match score uses skills, role, location, and years of experience.">Điểm phù hợp dựa trên kỹ năng, chức danh, địa điểm và số năm kinh nghiệm.</p><div class="candidate-tools"><input class="input" id="candidate-query" type="search" placeholder="Tên, chức danh hoặc kỹ năng" data-placeholder-vi="Tên, chức danh hoặc kỹ năng" data-placeholder-en="Name, role, or skill"><select class="input" id="target-job"><option value="all" data-vi="Không gắn với vị trí" data-en="Any position">Không gắn với vị trí</option></select><select class="input" id="candidate-location"><option value="all" data-vi="Mọi địa điểm" data-en="Any location">Mọi địa điểm</option><option value="Hà Nội">Hà Nội</option><option value="TP. Hồ Chí Minh">TP. Hồ Chí Minh</option><option value="Đà Nẵng">Đà Nẵng</option><option value="Làm việc từ xa" data-vi="Làm việc từ xa" data-en="Remote">Làm việc từ xa</option></select></div></div><div class="candidate-grid" id="candidate-results"></div><p class="cv-hint" data-vi="Hồ sơ hiển thị là dữ liệu minh họa. Dữ liệu liên hệ và tải CV cần được kết nối với nguồn ứng viên thật." data-en="These are sample profiles. Contact details and CV downloads require a connected candidate source.">Hồ sơ hiển thị là dữ liệu minh họa. Dữ liệu liên hệ và tải CV cần được kết nối với nguồn ứng viên thật.</p></section>
   <section id="recommended-view" role="tabpanel" hidden><div class="card" style="margin-bottom:15px"><h2 data-vi="Ứng viên được đề xuất" data-en="Recommended candidates">Ứng viên được đề xuất</h2><p class="sub" data-vi="Chọn vị trí cần tuyển để xếp hạng hồ sơ theo mức độ tương thích." data-en="Choose an open role to rank profiles by fit.">Chọn vị trí cần tuyển để xếp hạng hồ sơ theo mức độ tương thích.</p><select class="input" id="recommend-job" style="max-width:420px"></select></div><div class="candidate-grid" id="recommend-results"></div></section>
   <footer data-vi="Hồ sơ nộp vào tin được gắn với vị trí và trạng thái xử lý để báo cáo luôn đúng." data-en="Each application stays linked to its post and review status for accurate reporting.">Hồ sơ nộp vào tin được gắn với vị trí và trạng thái xử lý để báo cáo luôn đúng.</footer>
-</main></div><div class="toast" id="toast" role="status" aria-live="polite"></div>
+</main></div>
+<dialog class="mv-dialog" id="chat-dialog">
+  <form class="mv-dialog-body" id="chat-form" method="dialog">
+    <h2 id="chat-title">Trao đổi với ứng viên</h2>
+    <div class="chat-thread" id="chat-thread"></div>
+    <div style="display:grid;grid-template-columns:1fr auto;gap:8px">
+      <input class="input" name="message" placeholder="Nhập tin nhắn trao đổi..." data-placeholder-vi="Nhập tin nhắn trao đổi..." data-placeholder-en="Type a message..." required autocomplete="off">
+      <button type="submit" class="btn small" data-vi="Gửi" data-en="Send">Gửi</button>
+    </div>
+    <div class="dialog-actions">
+      <button type="button" class="btn secondary small" id="chat-close" data-vi="Đóng" data-en="Close">Đóng</button>
+    </div>
+  </form>
+</dialog>
+<dialog class="mv-dialog" id="offer-dialog">
+  <form class="mv-dialog-body" id="offer-form" method="dialog">
+    <h2 id="offer-title">Tạo thư mời làm việc</h2>
+    <label><span class="muted" data-vi="Mức lương đề xuất" data-en="Offered salary">Mức lương đề xuất</span><input class="input" name="salary" placeholder="VD: 32 triệu / tháng" required></label>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px">
+      <label><span class="muted" data-vi="Ngày nhận việc" data-en="Start date">Ngày nhận việc</span><input class="input" name="startDate" type="date" required></label>
+      <label><span class="muted" data-vi="Hạn phản hồi" data-en="Response deadline">Hạn phản hồi</span><input class="input" name="deadline" type="date" required></label>
+    </div>
+    <label><span class="muted" data-vi="Địa điểm / Hình thức" data-en="Location / Mode">Địa điểm / Hình thức</span><input class="input" name="location" placeholder="VD: Văn phòng Hà Nội / Hybrid" required></label>
+    <label><span class="muted" data-vi="Phúc lợi & ghi chú" data-en="Benefits & notes">Phúc lợi & ghi chú</span><textarea class="form-control" name="note" rows="3" placeholder="Thử việc 2 tháng 100% lương, laptop cấp phát..."></textarea></label>
+    <div class="dialog-actions">
+      <button type="button" class="btn secondary small" id="offer-close" data-vi="Hủy" data-en="Cancel">Hủy</button>
+      <button type="submit" class="btn small" data-vi="Gửi thư mời" data-en="Send offer">Gửi thư mời</button>
+    </div>
+  </form>
+</dialog>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
 <script>
 document.addEventListener('DOMContentLoaded', () => {
   const D = window.MachViec, UI = window.MachViecUI, $ = selector => document.querySelector(selector), tr = (vi, en) => D.getPrefs().language === 'en' ? en : vi;
@@ -45,7 +75,7 @@ document.addEventListener('DOMContentLoaded', () => {
   function renderCandidates(container, candidates, job) {
     const saved = D.getSavedCandidates();
     const ranked = candidates.map(candidate => ({ candidate, score: score(candidate, job) })).sort((a, b) => b.score - a.score);
-    container.innerHTML = ranked.length ? ranked.map(({ candidate, score: match }) => '<article class="candidate-card"><div class="candidate-top"><div><h3>' + UI.escape(candidate.name) + '</h3><div class="job-meta">' + UI.escape(candidate.role) + ' · ' + candidate.experience + ' ' + tr('năm kinh nghiệm', 'years experience') + '</div><div class="match-label">' + UI.escape(candidate.location) + ' · ' + UI.escape(candidate.education) + '</div></div><div class="score" aria-label="' + match + '% ' + tr('phù hợp', 'match') + '">' + match + '%</div></div><p>' + UI.escape(candidate.summary) + '</p><div class="tag-list">' + candidate.skills.map(skill => '<span class="tag">' + UI.escape(skill) + '</span>').join('') + '</div><div class="candidate-bottom"><span class="muted" style="font-size:11px">' + tr('Cập nhật ', 'Updated ') + UI.escape(candidate.updated) + '</span><button class="btn secondary small save-candidate" data-candidate="' + UI.escape(candidate.id) + '">' + (saved.includes(candidate.id) ? '<span class="saved-mark">★</span> ' + tr('Đã lưu', 'Saved') : tr('+ Lưu hồ sơ', '+ Save profile')) + '</button></div></article>').join('') : '<div class="empty" style="grid-column:1/-1">' + tr('Không tìm thấy hồ sơ nào phù hợp với tiêu chí.', 'No profiles match these filters.') + '</div>';
+    container.innerHTML = ranked.length ? ranked.map(({ candidate, score: match }) => '<article class="candidate-card"><div class="candidate-top"><div><h3>' + UI.escape(candidate.name) + '</h3><div class="job-meta">' + UI.escape(candidate.role) + ' · ' + candidate.experience + ' ' + tr('năm kinh nghiệm', 'years experience') + '</div><div class="match-label">' + UI.escape(candidate.location) + ' · ' + UI.escape(candidate.education) + '</div></div><div class="score" aria-label="' + match + '% ' + tr('phù hợp', 'match') + '">' + match + '%</div></div><p>' + UI.escape(candidate.summary) + '</p><div class="tag-list">' + candidate.skills.map(skill => '<span class="tag">' + UI.escape(skill) + '</span>').join('') + '</div><div class="candidate-bottom"><span class="muted" style="font-size:11px">' + tr('Cập nhật ', 'Updated ') + UI.escape(candidate.updated) + '</span><div style="display:flex;gap:6px"><button class="btn secondary small" type="button" data-chat-thread="cv-' + UI.escape(candidate.id) + '" data-chat-title="' + UI.escape(candidate.name + ' · ' + candidate.role) + '">' + tr('Nhắn tin', 'Message') + '</button><button class="btn secondary small save-candidate" data-candidate="' + UI.escape(candidate.id) + '">' + (saved.includes(candidate.id) ? '<span class="saved-mark">★</span> ' + tr('Đã lưu', 'Saved') : tr('+ Lưu hồ sơ', '+ Save profile')) + '</button></div></div></article>').join('') : '<div class="empty" style="grid-column:1/-1">' + tr('Không tìm thấy hồ sơ nào phù hợp với tiêu chí.', 'No profiles match these filters.') + '</div>';
   }
   function drawSearch() {
     const query = $('#candidate-query').value.trim().toLocaleLowerCase(), location = $('#candidate-location').value, target = $('#target-job').value;
@@ -63,7 +93,8 @@ document.addEventListener('DOMContentLoaded', () => {
     const rows = all.filter(item => (jobFilter === 'all' || String(item.jobId) === jobFilter) && (statusFilter === 'all' || item.status === statusFilter));
     $('#applications-list').innerHTML = rows.length ? rows.map(item => {
       const job = jobById(item.jobId) || { title: tr('Vị trí không còn tồn tại', 'Job no longer available'), department: '' };
-      return '<article class="application-card" data-application="' + UI.escape(item.id) + '"><div><h3>' + UI.escape(item.name) + '</h3><p><b>' + UI.escape(job.title) + '</b> · ' + UI.escape(job.department) + '</p><p>' + UI.escape(item.email) + (item.phone ? ' · ' + UI.escape(item.phone) : '') + ' · ' + tr('Ứng tuyển ', 'Applied ') + new Date(item.appliedAt).toLocaleDateString(D.getPrefs().language === 'en' ? 'en-GB' : 'vi-VN') + '</p><p>' + tr('CV:', 'CV:') + ' ' + UI.escape(item.cvName || tr('Chưa đính kèm', 'Not attached')) + (item.note ? '<br>' + UI.escape(item.note) : '') + '</p><textarea class="form-control application-note" placeholder="' + tr('Ghi chú đánh giá riêng', 'Private review note') + '" data-placeholder-vi="Ghi chú đánh giá riêng" data-placeholder-en="Private review note">' + UI.escape(item.reviewNote || '') + '</textarea></div><div class="application-actions"><label class="muted" for="status-' + UI.escape(item.id) + '">' + tr('Trạng thái xử lý', 'Review status') + '</label><select id="status-' + UI.escape(item.id) + '" data-status>' + Object.entries(statusNames).map(([key, labels]) => '<option value="' + key + '"' + (item.status === key ? ' selected' : '') + '>' + tr(labels[0], labels[1]) + '</option>').join('') + '</select><span class="status ' + UI.escape(item.status) + '">' + tr(...statusNames[item.status]) + '</span></div></article>';
+      const offerInfo = item.offer ? '<div class="offer-badge">' + (item.offer.status === 'accepted' ? tr('Đã nhận thư mời', 'Offer accepted') : item.offer.status === 'declined' ? tr('Đã từ chối thư mời', 'Offer declined') : tr('Đã gửi thư mời: ', 'Offer sent: ') + UI.escape(item.offer.salary)) + '</div>' : '';
+      return '<article class="application-card" data-application="' + UI.escape(item.id) + '"><div><h3>' + UI.escape(item.name) + '</h3><p><b>' + UI.escape(job.title) + '</b> · ' + UI.escape(job.department) + '</p><p>' + UI.escape(item.email) + (item.phone ? ' · ' + UI.escape(item.phone) : '') + ' · ' + tr('Ứng tuyển ', 'Applied ') + new Date(item.appliedAt).toLocaleDateString(D.getPrefs().language === 'en' ? 'en-GB' : 'vi-VN') + '</p><p>' + tr('CV:', 'CV:') + ' ' + UI.escape(item.cvName || tr('Chưa đính kèm', 'Not attached')) + (item.note ? '<br>' + UI.escape(item.note) : '') + '</p><textarea class="form-control application-note" placeholder="' + tr('Ghi chú đánh giá riêng', 'Private review note') + '" data-placeholder-vi="Ghi chú đánh giá riêng" data-placeholder-en="Private review note">' + UI.escape(item.reviewNote || '') + '</textarea></div><div class="application-actions"><label class="muted" for="status-' + UI.escape(item.id) + '">' + tr('Trạng thái xử lý', 'Review status') + '</label><select id="status-' + UI.escape(item.id) + '" data-status>' + Object.entries(statusNames).map(([key, labels]) => '<option value="' + key + '"' + (item.status === key ? ' selected' : '') + '>' + tr(labels[0], labels[1]) + '</option>').join('') + '</select><span class="status ' + UI.escape(item.status) + '">' + tr(...statusNames[item.status]) + '</span>' + offerInfo + '<button type="button" class="btn secondary small" data-chat-thread="' + UI.escape(item.id) + '" data-chat-title="' + UI.escape(item.name + ' · ' + job.title) + '">' + tr('Nhắn tin', 'Chat') + '</button><button type="button" class="btn small" data-offer-app="' + UI.escape(item.id) + '">' + (item.offer ? tr('Sửa thư mời', 'Edit offer') : tr('Tạo thư mời', 'Send offer')) + '</button></div></article>';
     }).join('') : '<div class="card empty">' + tr('Chưa có hồ sơ ứng tuyển cho bộ lọc này. Khi ứng viên nộp hồ sơ cho tin đã đăng, hồ sơ sẽ xuất hiện tại đây.', 'No applications match these filters. Applications for your published jobs will appear here.') + '</div>';
   }
   function showTab(view) {
@@ -77,7 +108,67 @@ document.addEventListener('DOMContentLoaded', () => {
   document.addEventListener('click', event => { const button = event.target.closest('[data-candidate]'); if (!button) return; D.toggleCandidate(button.dataset.candidate); drawSearch(); drawRecommendations(); UI.notify(tr('Đã cập nhật danh sách hồ sơ đã lưu.', 'Saved profiles updated.')); });
   $('#applications-list').addEventListener('change', event => { const card = event.target.closest('[data-application]'); if (card && event.target.matches('[data-status]')) { D.updateApplication(card.dataset.application, { status: event.target.value }); drawApplications(); UI.notify(tr('Đã cập nhật trạng thái hồ sơ.', 'Application status updated.')); } });
   $('#applications-list').addEventListener('input', event => { const card = event.target.closest('[data-application]'); if (card && event.target.matches('.application-note')) D.updateApplication(card.dataset.application, { reviewNote: event.target.value }); });
-  window.addEventListener('storage', () => { drawApplications(); });
+
+  let activeThread = null, activeOfferAppId = null;
+  function renderChat() {
+    if (!activeThread || !D.getMessages) return;
+    const list = D.getMessages(activeThread);
+    const box = $('#chat-thread');
+    box.innerHTML = list.length ? list.map(m => {
+      const time = new Date(m.sentAt).toLocaleTimeString('vi-VN', { hour: '2-digit', minute: '2-digit' });
+      return '<div class="chat-msg ' + (m.senderRole === 'employer' ? 'me' : 'other') + '"><small>' + UI.escape(m.senderName) + ' · ' + time + '</small>' + UI.escape(m.text) + '</div>';
+    }).join('') : '<p class="muted" style="margin:6px 0;text-align:center">' + tr('Chưa có tin nhắn. Hãy gửi lời nhắn đầu tiên cho ứng viên.', 'No messages yet. Start the conversation.') + '</p>';
+    box.scrollTop = box.scrollHeight;
+  }
+  document.addEventListener('click', event => {
+    const chatBtn = event.target.closest('[data-chat-thread]');
+    if (chatBtn) {
+      activeThread = chatBtn.dataset.chatThread;
+      $('#chat-title').textContent = tr('Trao đổi: ', 'Chat: ') + (chatBtn.dataset.chatTitle || '');
+      renderChat();
+      $('#chat-dialog').showModal();
+      return;
+    }
+    const offerBtn = event.target.closest('[data-offer-app]');
+    if (offerBtn) {
+      activeOfferAppId = offerBtn.dataset.offerApp;
+      const app = D.getApplications().find(a => a.id === activeOfferAppId);
+      if (!app) return;
+      const job = jobById(app.jobId) || { title: '', location: '' };
+      $('#offer-title').textContent = tr('Thư mời làm việc: ', 'Job offer: ') + app.name + (job.title ? ' (' + job.title + ')' : '');
+      const f = $('#offer-form');
+      f.salary.value = (app.offer && app.offer.salary) || (job.salaryMin ? job.salaryMin + '–' + job.salaryMax + ' triệu' : '');
+      f.startDate.value = (app.offer && app.offer.startDate) || new Date(Date.now() + 14 * 86400000).toISOString().slice(0, 10);
+      f.deadline.value = (app.offer && app.offer.deadline) || new Date(Date.now() + 5 * 86400000).toISOString().slice(0, 10);
+      f.location.value = (app.offer && app.offer.location) || job.location || '';
+      f.note.value = (app.offer && app.offer.note) || '';
+      $('#offer-dialog').showModal();
+    }
+  });
+  $('#chat-close').addEventListener('click', () => { activeThread = null; $('#chat-dialog').close(); });
+  $('#chat-form').addEventListener('submit', event => {
+    event.preventDefault();
+    if (!activeThread || !D.sendMessage) return;
+    const input = event.target.elements.message, text = input.value.trim();
+    if (!text) return;
+    const session = D.getSession ? D.getSession() : null;
+    D.sendMessage({ threadKey: activeThread, senderRole: 'employer', senderName: (session && session.name) || tr('Nhà tuyển dụng', 'Recruiter'), text });
+    input.value = '';
+    renderChat();
+  });
+  $('#offer-close').addEventListener('click', () => { activeOfferAppId = null; $('#offer-dialog').close(); });
+  $('#offer-form').addEventListener('submit', event => {
+    event.preventDefault();
+    if (!activeOfferAppId || !D.sendOffer) return;
+    const f = event.target;
+    D.sendOffer(activeOfferAppId, { salary: f.salary.value, startDate: f.startDate.value, deadline: f.deadline.value, location: f.location.value, note: f.note.value });
+    $('#offer-dialog').close();
+    activeOfferAppId = null;
+    drawApplications();
+    UI.notify(tr('Đã gửi thư mời làm việc cho ứng viên.', 'Job offer sent to candidate.'));
+  });
+
+  window.addEventListener('storage', () => { drawApplications(); if (activeThread) renderChat(); });
   fillJobs(); drawApplications();
 });
 </script></body></html>

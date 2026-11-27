@@ -51,11 +51,26 @@
   const clone = value => JSON.parse(JSON.stringify(value));
   const norm = s => String(s || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/đ/g, 'd');
 
-  const defaultState = () => ({ jobs: clone(seedJobs), applications: [], savedCandidates: [], nextJobId: 105 });
+  const seedReviews = [
+    { id: 'rev-1', jobId: '1', rating: 5, author: 'Minh Tuấn', comment: 'Quy trình phỏng vấn rõ ràng, chị HR hỗ trợ nhiệt tình.', createdAt: '2026-11-12' },
+    { id: 'rev-2', jobId: '2', rating: 4, author: 'Lan Anh', comment: 'Môi trường làm việc từ xa linh hoạt, mô tả công việc sát thực tế.', createdAt: '2026-11-14' },
+    { id: 'rev-3', jobId: '101', rating: 5, author: 'Hoàng Nam', comment: 'Phản hồi hồ sơ nhanh trong 24 giờ, phỏng vấn chuyên nghiệp.', createdAt: '2026-11-15' }
+  ];
+
+  const seedMessages = [
+    { id: 'msg-1', threadKey: 'demo-job-1', senderRole: 'employer', senderName: 'Chị Lan · Công ty Cơ khí Hải Vân', text: 'Chào bạn, bộ phận Kế toán đã nhận được CV của bạn và hẹn lịch trao đổi vào tuần tới nhé.', sentAt: '2026-11-15T09:30:00.000Z' },
+    { id: 'msg-2', threadKey: 'demo-job-1', senderRole: 'candidate', senderName: 'Ứng viên', text: 'Dạ em cảm ơn chị, em đã xác nhận lịch phỏng vấn trên hệ thống ạ.', sentAt: '2026-11-15T09:45:00.000Z' }
+  ];
+
+  const defaultState = () => ({ jobs: clone(seedJobs), applications: [], savedCandidates: [], reviews: clone(seedReviews), messages: clone(seedMessages), nextJobId: 105 });
   function readState() {
     try {
       const value = JSON.parse(localStorage.getItem(STATE_KEY) || 'null');
-      if (value && Array.isArray(value.jobs) && Array.isArray(value.applications)) return value;
+      if (value && Array.isArray(value.jobs) && Array.isArray(value.applications)) {
+        if (!Array.isArray(value.reviews)) value.reviews = clone(seedReviews);
+        if (!Array.isArray(value.messages)) value.messages = clone(seedMessages);
+        return value;
+      }
     } catch (_) {}
     if (memoryState) return memoryState;
     const value = defaultState();
@@ -218,6 +233,80 @@
   }
   function getSavedCandidates() { return clone(readState().savedCandidates); }
 
+  function getJobReviews(jobId) {
+    const reviews = readState().reviews || [];
+    return clone(reviews.filter(r => String(r.jobId) === String(jobId)));
+  }
+  function addJobReview(input) {
+    const state = readState();
+    state.reviews = Array.isArray(state.reviews) ? state.reviews : [];
+    const review = {
+      id: 'rev-' + Date.now(),
+      jobId: String(input.jobId),
+      rating: Math.max(1, Math.min(5, Number(input.rating) || 5)),
+      author: String(input.author || 'Ứng viên').trim(),
+      comment: String(input.comment || '').trim(),
+      createdAt: new Date().toISOString().slice(0, 10)
+    };
+    state.reviews.unshift(review);
+    writeState(state);
+    return clone(review);
+  }
+
+  function getMessages(threadKey) {
+    const messages = readState().messages || [];
+    return clone(messages.filter(m => String(m.threadKey) === String(threadKey)));
+  }
+  function sendMessage(input) {
+    const state = readState();
+    state.messages = Array.isArray(state.messages) ? state.messages : [];
+    const msg = {
+      id: 'msg-' + Date.now() + '-' + Math.floor(Math.random() * 1000),
+      threadKey: String(input.threadKey),
+      senderRole: input.senderRole === 'employer' ? 'employer' : 'candidate',
+      senderName: String(input.senderName || (input.senderRole === 'employer' ? 'Nhà tuyển dụng' : 'Ứng viên')).trim(),
+      text: String(input.text || '').trim(),
+      sentAt: new Date().toISOString()
+    };
+    if (!msg.text) return null;
+    state.messages.push(msg);
+    writeState(state);
+    return clone(msg);
+  }
+
+  function sendOffer(appId, offerInput) {
+    const state = readState();
+    const item = state.applications.find(a => a.id === appId);
+    if (!item) return null;
+    item.offer = {
+      salary: String(offerInput.salary || '').trim(),
+      startDate: String(offerInput.startDate || '').trim(),
+      location: String(offerInput.location || '').trim(),
+      deadline: String(offerInput.deadline || '').trim(),
+      note: String(offerInput.note || '').trim(),
+      status: 'pending',
+      sentAt: new Date().toISOString()
+    };
+    if (['new', 'reviewing', 'shortlisted', 'interview'].includes(item.status)) {
+      item.status = 'interview';
+    }
+    item.updatedAt = new Date().toISOString();
+    writeState(state);
+    return clone(item);
+  }
+
+  function respondOffer(appId, decision) {
+    const state = readState();
+    const item = state.applications.find(a => a.id === appId);
+    if (!item || !item.offer) return null;
+    item.offer.status = decision === 'accepted' ? 'accepted' : 'declined';
+    item.offer.respondedAt = new Date().toISOString();
+    if (decision === 'accepted') item.status = 'accepted';
+    item.updatedAt = new Date().toISOString();
+    writeState(state);
+    return clone(item);
+  }
+
   /* ===== Tài khoản & phiên đăng nhập (bản demo tĩnh) ===== */
   const SESSION_KEY = 'mach-viec.session.v1';
   const ACCOUNTS_KEY = 'mach-viec.accounts.v1';
@@ -297,6 +386,9 @@
     getJobs, saveJob, updateJob,
     getApplications, addApplication, updateApplication,
     getCandidates, toggleCandidate, getSavedCandidates,
+    getJobReviews, addJobReview,
+    getMessages, sendMessage,
+    sendOffer, respondOffer,
     getPrefs, setPrefs,
     getSession, setSession, clearSession,
     verifyAccount, registerAccount, getAccounts, updateAccountStatus,
