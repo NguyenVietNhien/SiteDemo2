@@ -6,61 +6,26 @@
 <title>Mạch Việc – Bảng điều khiển tuyển dụng</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600&family=Bricolage+Grotesque:opsz,wght@12..96,500..700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700&family=Bricolage+Grotesque:wght@500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/recruitment-shell.css">
+<script src="assets/recruitment-store.js"></script>
+<script defer src="assets/recruitment-shell.js"></script>
 <style>
-:root{
-  --paper:#F3F5F8; --surface:#FFFFFF; --ink:#0F1B2D; --navy:#0B1F3A;
-  --cobalt:#3355FF; --teal:#14A89A; --amber:#F2A20C; --rose:#E04B55;
-  --muted:#5B6B80; --line:#DCE2EA; --soft:#E9EDF3;
-  --body:'Be Vietnam Pro','Segoe UI',system-ui,sans-serif;
-  --display:'Bricolage Grotesque','Be Vietnam Pro','Segoe UI',system-ui,sans-serif;
-}
-*{box-sizing:border-box}
-html{-webkit-text-size-adjust:100%}
-body{margin:0;background:var(--paper);color:var(--ink);font:400 14.5px/1.55 var(--body);font-variant-numeric:tabular-nums}
-button{font:inherit;color:inherit}
-:focus-visible{outline:2px solid var(--cobalt);outline-offset:2px}
-
-/* ---------- khung ---------- */
-.app{display:grid;grid-template-columns:232px minmax(0,1fr);min-height:100vh}
-.side{position:sticky;top:0;height:100vh;background:var(--surface);border-right:1px solid var(--line);padding:26px 18px;display:flex;flex-direction:column;gap:30px}
-.brand{display:flex;align-items:center;gap:10px;font:700 21px/1 var(--display);letter-spacing:-.01em}
-.brand svg{flex:none}
-.nav{display:flex;flex-direction:column;gap:2px}
-.nav a{display:flex;align-items:center;gap:12px;padding:9px 12px;border-radius:8px;color:var(--muted);text-decoration:none;font-weight:500}
-.nav a:hover{background:var(--paper);color:var(--ink)}
-.nav a[aria-current="page"]{background:#E6EBFF;color:#1B2F9E}
-.nav svg{width:18px;height:18px;flex:none;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
-.me{margin-top:auto;display:flex;align-items:center;gap:10px;padding-top:18px;border-top:1px solid var(--line)}
-.role-switch{display:grid;gap:2px;margin-top:auto;padding:11px 12px;border:1px solid var(--line);border-radius:9px;background:var(--paper);text-decoration:none;color:var(--ink)}.role-switch strong{font-size:12px}.role-switch span{font-size:11px;color:var(--muted)}
-.avatar{width:36px;height:36px;border-radius:50%;background:var(--navy);color:#fff;display:grid;place-items:center;font-weight:600}
-.me b{display:block;font-weight:600;line-height:1.2}
-.me span{font-size:12.5px;color:var(--muted)}
-
-main{min-width:0;padding:30px 40px 56px}
-.top{display:flex;justify-content:space-between;align-items:flex-end;gap:24px;flex-wrap:wrap;margin-bottom:28px}
-.top h1{margin:0;font:700 31px/1.15 var(--display);letter-spacing:-.02em}
-.top p{margin:6px 0 0;color:var(--muted);max-width:60ch}
-.tools{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
 .select{border:1px solid var(--line);background:var(--surface);border-radius:8px;padding:9px 12px;font-weight:500}
-.btn{border:1px solid transparent;background:var(--cobalt);color:#fff;border-radius:8px;padding:9px 16px;font-weight:600;cursor:pointer}
-.btn:hover{background:#2644E0}
-.btn.ghost{background:transparent;color:var(--ink);border-color:var(--line)}
-.btn.ghost:hover{background:var(--paper)}
 
 /* ---------- chỉ số chính ---------- */
-.kpis{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
-.kpi{padding:18px 22px 18px;border-left:1px solid var(--line)}
+.kpis{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));border-top:1px solid var(--line);border-bottom:1px solid var(--line);margin:0}
+.kpi{padding:18px 22px;border-left:1px solid var(--line)}
 .kpi:first-child{border-left:0;padding-left:0}
-.kpi dt{color:var(--muted);font-weight:500;font-size:13.5px}
+.kpi dt{color:var(--muted);font-weight:500;font-size:13px}
 .kpi dd{margin:0}
-.kpi .num{display:block;font:700 36px/1.1 var(--display);letter-spacing:-.02em;margin:4px 0 2px}
-.kpi .num small{font:500 15px var(--body);color:var(--muted);letter-spacing:0;margin-left:4px}
-.kpi .note{font-size:12.5px;font-weight:500}
-.note.good{color:#0B7F73}.note.bad{color:#B4232E}.note.warn{color:#9A6200}
+.kpi .num{display:block;font:700 34px/1.1 var(--display);letter-spacing:-.02em;margin:4px 0 2px}
+.kpi .num small{font:500 14px var(--body);color:var(--muted);letter-spacing:0;margin-left:4px}
+.kpi .note{font-size:12px;font-weight:500}
+.note.good{color:var(--good-txt)}.note.bad{color:var(--bad-txt)}.note.warn{color:var(--warn-txt)}
 
 /* ---------- dòng chảy ứng viên ---------- */
-.river{margin:36px -40px 0;background:var(--navy);color:#fff;padding:34px 40px 26px}
+.river{margin:36px calc(clamp(20px,4vw,52px)*-1) 0;background:var(--navy);color:#fff;padding:34px clamp(20px,4vw,52px) 26px}
 .river-head{display:flex;justify-content:space-between;gap:24px;flex-wrap:wrap;align-items:flex-end;margin-bottom:6px}
 .river h2{margin:0;font:700 28px/1.2 var(--display);letter-spacing:-.015em}
 .river p{margin:4px 0 0;color:rgba(255,255,255,.66);font-size:13.5px}
@@ -80,14 +45,14 @@ main{min-width:0;padding:30px 40px 56px}
 .r-cal{grid-template-columns:minmax(0,2.3fr) minmax(0,1fr)}
 .r-jobs{grid-template-columns:minmax(0,2.3fr) minmax(0,1fr)}
 .block h2{margin:0;font:600 20px/1.25 var(--display);letter-spacing:-.01em}
-.sub{margin:3px 0 16px;color:var(--muted);font-size:13.5px}
+.block .sub{margin:3px 0 16px;color:var(--muted);font-size:13.5px}
 .legend{display:flex;flex-wrap:wrap;gap:6px 16px;font-size:12.5px;color:var(--muted);margin:0 0 10px}
 .legend i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:6px;vertical-align:-1px}
 
 /* biểu đồ xu hướng */
 .chart{position:relative}
 .chart svg{display:block;width:100%;height:auto;touch-action:pan-y}
-.tip{position:absolute;pointer-events:none;background:var(--ink);color:#fff;border-radius:8px;padding:8px 11px;font-size:12.5px;line-height:1.45;white-space:nowrap;transform:translate(-50%,-100%);opacity:0;transition:opacity .12s}
+.tip{position:absolute;pointer-events:none;background:var(--ink);color:var(--surface);border-radius:8px;padding:8px 11px;font-size:12.5px;line-height:1.45;white-space:nowrap;transform:translate(-50%,-100%);opacity:0;transition:opacity .12s}
 .tip b{display:block;font-weight:600;margin-bottom:2px}
 .tip span{display:flex;align-items:center;gap:6px}
 .tip i{width:8px;height:8px;border-radius:50%}
@@ -100,7 +65,7 @@ main{min-width:0;padding:30px 40px 56px}
 .src .fill{display:block;height:100%;background:var(--cobalt);border-radius:4px}
 .src li.top-src .fill{background:var(--teal)}
 .src .v{font-weight:600}.src .v small{font-weight:400;color:var(--muted);margin-left:6px}
-.insight{margin:18px 0 0;padding:12px 14px;border-left:3px solid var(--teal);background:#E3F5F2;font-size:13.5px;border-radius:0 8px 8px 0}
+.insight{margin:18px 0 0;padding:12px 14px;border-left:3px solid var(--teal);background:var(--insight-bg);font-size:13.5px;border-radius:0 8px 8px 0}
 
 /* lịch */
 .cal{border:1px solid var(--line);background:var(--surface);border-radius:10px;overflow:auto}
@@ -118,11 +83,11 @@ main{min-width:0;padding:30px 40px 56px}
 .ev{position:absolute;left:4px;right:4px;border:0;border-left:3px solid;border-radius:6px;padding:4px 7px;text-align:left;font-size:12px;line-height:1.3;cursor:pointer;overflow:hidden}
 .ev b{display:block;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .ev span{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;opacity:.85}
-.ev.pv{background:#E6EBFF;border-color:var(--cobalt);color:#1B2F9E}
-.ev.test{background:#FDF0D3;border-color:var(--amber);color:#7A4E00}
-.ev.offer{background:#D9F3EF;border-color:var(--teal);color:#0B5E55}
-.ev.meet{background:#E9EDF3;border-color:#7B8BA1;color:#34455A}
-.ev.fair{background:#FBE4E6;border-color:var(--rose);color:#8E232C}
+.ev.pv{background:var(--info-bg);border-color:var(--cobalt);color:var(--info-ink)}
+.ev.test{background:var(--wait-bg);border-color:var(--amber);color:var(--wait-ink)}
+.ev.offer{background:var(--ok-bg);border-color:var(--teal);color:var(--ok-ink)}
+.ev.meet{background:var(--mute-bg);border-color:#7B8BA1;color:var(--mute-ink)}
+.ev.fair{background:var(--bad-bg);border-color:var(--rose);color:var(--bad-ink)}
 .ev.past{opacity:.55}
 .ev[aria-pressed="true"]{outline:2px solid var(--ink);outline-offset:1px;opacity:1}
 
@@ -146,32 +111,24 @@ main{min-width:0;padding:30px 40px 56px}
 .chips{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 14px}
 .chip{border:1px solid var(--line);background:var(--surface);border-radius:18px;padding:5px 13px;font-size:13px;font-weight:500;cursor:pointer}
 .chip small{color:var(--muted);margin-left:5px;font-size:12px}
-.chip[aria-pressed="true"]{background:var(--ink);border-color:var(--ink);color:#fff}
-.chip[aria-pressed="true"] small{color:rgba(255,255,255,.7)}
-.tbl-wrap{overflow-x:auto;background:var(--surface);border:1px solid var(--line);border-radius:10px}
-table{width:100%;min-width:780px;border-collapse:collapse}
-th{padding:11px 14px;text-align:left;font-weight:500;font-size:12.5px;color:var(--muted);border-bottom:1px solid var(--line);white-space:nowrap}
-td{padding:13px 14px;border-bottom:1px solid var(--soft);vertical-align:middle}
-tr:last-child td{border-bottom:0}
+.chip[aria-pressed="true"]{background:var(--ink);border-color:var(--ink);color:var(--surface)}
+.chip[aria-pressed="true"] small{color:color-mix(in srgb,var(--surface) 70%,transparent)}
 td .t{font-weight:600;display:block}
 td .m{font-size:12.5px;color:var(--muted);display:block}
 .stack{display:flex;height:7px;width:120px;border-radius:4px;overflow:hidden;margin-top:6px;background:var(--soft)}
 .stack i{display:block;height:100%}
-.st{display:inline-block;padding:2px 10px;border-radius:11px;font-size:12.5px;font-weight:600;white-space:nowrap}
-.st.open{background:#D9F3EF;color:#0B5E55}.st.urgent{background:#FBE4E6;color:#8E232C}
-.st.closing{background:#FDF0D3;color:#7A4E00}.st.paused{background:var(--soft);color:#4A5A6E}
-.empty{padding:26px;text-align:center;color:var(--muted)}
+.st{display:inline-block;padding:2px 10px;border-radius:11px;font-size:12px;font-weight:600;white-space:nowrap}
+.st.open{background:var(--ok-bg);color:var(--ok-ink)}.st.urgent{background:var(--bad-bg);color:var(--bad-ink)}
+.st.closing{background:var(--wait-bg);color:var(--wait-ink)}.st.paused{background:var(--mute-bg);color:var(--mute-ink)}
 
 /* thời gian tuyển */
 .tth{list-style:none;margin:0;padding:0;display:grid;gap:13px}
 .tth li{display:grid;grid-template-columns:86px 1fr 62px;gap:10px;align-items:center;font-size:13.5px}
 .tth .rail{position:relative;height:6px;background:var(--soft);border-radius:3px}
-.tth .rail i{position:absolute;top:50%;width:14px;height:14px;margin:-7px 0 0 -7px;border-radius:50%;border:3px solid #fff;box-shadow:0 0 0 1px var(--line)}
+.tth .rail i{position:absolute;top:50%;width:14px;height:14px;margin:-7px 0 0 -7px;border-radius:50%;border:3px solid var(--surface);box-shadow:0 0 0 1px var(--line)}
 .tth .goal{position:absolute;top:-6px;bottom:-6px;width:0;border-left:2px dashed var(--ink);opacity:.5}
 .tth .d{text-align:right;font-weight:600}
 .tth-note{font-size:12.5px;color:var(--muted);margin:12px 0 0}
-
-footer{margin-top:48px;color:var(--muted);font-size:12.5px}
 
 /* ---------- màn hình nhỏ ---------- */
 @media (max-width:1100px){
@@ -180,19 +137,13 @@ footer{margin-top:48px;color:var(--muted);font-size:12.5px}
   .kpi{border-left:0;padding-left:0;border-bottom:1px solid var(--line)}
   .kpi:nth-child(even){padding-left:22px;border-left:1px solid var(--line)}
 }
-@media (max-width:860px){
-  .app{grid-template-columns:minmax(0,1fr)}
-  .side{position:static;height:auto;flex-direction:row;align-items:center;gap:14px;padding:12px 16px;overflow-x:auto;border-right:0;border-bottom:1px solid var(--line)}
-  .nav{flex-direction:row}.nav a{white-space:nowrap}
-  .me{display:none}
-  main{padding:24px 16px 48px}
+@media (max-width:760px){
   .river{margin-left:-16px;margin-right:-16px;padding:28px 16px 20px}
   .river .key{text-align:left}
 }
 @media (max-width:520px){
   .kpis{grid-template-columns:minmax(0,1fr)}
   .kpi,.kpi:nth-child(even){border-left:0;padding-left:0}
-  .top h1{font-size:26px}
 }
 @media (prefers-reduced-motion:reduce){
   .river-wrap{animation:none}
@@ -203,34 +154,18 @@ footer{margin-top:48px;color:var(--muted);font-size:12.5px}
 <body data-root="" data-page="overview">
 <div class="app">
 
-<aside class="side">
-  <div class="brand">
-    <svg width="28" height="28" viewBox="0 0 28 28" aria-hidden="true"><rect width="28" height="28" rx="8" fill="#0B1F3A"/><path d="M5 17c4 0 4-6 8-6s4 6 10 6" fill="none" stroke="#6F8BFF" stroke-width="2.6" stroke-linecap="round"/><circle cx="23" cy="17" r="2.2" fill="#3CCB8E"/></svg>
-    Mạch Việc
-  </div>
-  <nav class="nav" aria-label="Điều hướng chính">
-    <a href="#" aria-current="page"><svg viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="9" rx="1.5"/><rect x="14" y="3" width="7" height="5" rx="1.5"/><rect x="14" y="12" width="7" height="9" rx="1.5"/><rect x="3" y="16" width="7" height="5" rx="1.5"/></svg>Tổng quan</a>
-    <a href="#viec-lam"><svg viewBox="0 0 24 24"><rect x="3" y="7" width="18" height="13" rx="2"/><path d="M9 7V5a2 2 0 0 1 2-2h2a2 2 0 0 1 2 2v2M3 13h18"/></svg>Việc làm</a>
-    <a href="#"><svg viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c0-3.6 2.9-6 6.5-6s6.5 2.4 6.5 6"/><path d="M16 4.6a3.5 3.5 0 0 1 0 6.8M18 14.4c2.2.7 3.5 2.6 3.5 5.6"/></svg>Ứng viên</a>
-    <a href="#lich"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg>Lịch phỏng vấn</a>
-    <a href="#"><svg viewBox="0 0 24 24"><path d="M4 20V10M10 20V4M16 20v-8M22 20H2"/></svg>Báo cáo</a>
-    <a href="#"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9 7 7M17 17l2.1 2.1M19.1 4.9 17 7M7 17l-2.1 2.1"/></svg>Cài đặt</a>
-  </nav>
-  <div class="me">
-    <div class="avatar" aria-hidden="true">L</div>
-    <div><b>Linh</b><span>Trưởng bộ phận nhân sự</span></div>
-  </div>
-</aside>
+<div id="sidebar-root"></div>
 
-<main>
-  <header class="top">
+<main class="main">
+  <header class="page-head">
     <div>
-      <h1>Chào buổi sáng, Linh</h1>
-      <p>Thứ Sáu, 6 tháng 11, 2026. Hôm nay bạn có 4 lịch hẹn và 3 offer sắp hết hạn trong 48 giờ tới.</p>
+      <p class="eyebrow" data-vi="Không gian nhà tuyển dụng" data-en="Recruiter workspace">Không gian nhà tuyển dụng</p>
+      <h1 id="greeting">Chào buổi sáng, Linh</h1>
+      <p data-vi="Thứ Sáu, 6 tháng 11, 2026. Hôm nay bạn có 4 lịch hẹn và 3 offer sắp hết hạn trong 48 giờ tới." data-en="Friday, November 6, 2026. You have 4 interviews today and 3 offers expiring in the next 48 hours.">Thứ Sáu, 6 tháng 11, 2026. Hôm nay bạn có 4 lịch hẹn và 3 offer sắp hết hạn trong 48 giờ tới.</p>
     </div>
-    <div class="tools">
-      <span class="select" role="note">30 ngày gần nhất</span>
-      <a class="btn" href="employer/post-job.html">Đăng tin tuyển dụng</a>
+    <div class="actions">
+      <span class="select" role="note" data-vi="30 ngày gần nhất" data-en="Last 30 days">30 ngày gần nhất</span>
+      <a class="btn" href="employer/post-job.html" data-vi="+ Đăng tin mới" data-en="+ Create a job post">+ Đăng tin mới</a>
     </div>
   </header>
 
@@ -300,7 +235,7 @@ footer{margin-top:48px;color:var(--muted);font-size:12.5px}
         <h2>Vị trí đang tuyển</h2>
         <p class="sub">Tình trạng từng tin tuyển dụng và số ứng viên ở mỗi bước.</p>
         <div class="chips" id="chips" role="group" aria-label="Lọc theo trạng thái"></div>
-        <div class="tbl-wrap">
+        <div class="table-wrap">
           <table>
             <thead><tr><th>Vị trí</th><th>Mức lương</th><th>Ứng viên đang xử lý</th><th>Hạn nộp</th><th>Trạng thái</th></tr></thead>
             <tbody id="jobs"></tbody>
@@ -320,6 +255,7 @@ footer{margin-top:48px;color:var(--muted);font-size:12.5px}
   <footer>Dữ liệu trong trang này là dữ liệu mẫu để minh họa giao diện.</footer>
 </main>
 </div>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
 
 <script>
 const $ = s => document.querySelector(s);
@@ -441,7 +377,7 @@ const EV=[
   {id:14,d:5,s:9,e:10.5,t:'fair',who:'Ngày hội việc làm trực tuyến',job:'Nhiều vị trí',iv:'Nhóm nhân sự',pl:'Trực tuyến'}
 ];
 const KIND={pv:'Phỏng vấn',test:'Kiểm tra chuyên môn',offer:'Thông báo offer',meet:'Họp nội bộ',fair:'Sự kiện'};
-const TAGC={pv:['#E6EBFF','#1B2F9E'],test:['#FDF0D3','#7A4E00'],offer:['#D9F3EF','#0B5E55'],meet:['#E9EDF3','#34455A'],fair:['#FBE4E6','#8E232C']};
+const TAGC={pv:['var(--info-bg)','var(--info-ink)'],test:['var(--wait-bg)','var(--wait-ink)'],offer:['var(--ok-bg)','var(--ok-ink)'],meet:['var(--mute-bg)','var(--mute-ink)'],fair:['var(--bad-bg)','var(--bad-ink)']};
 const TODAY=4, HH=52, START=8;
 const pad2=n=>String(n).padStart(2,'0');
 const hm=h=>pad2(Math.floor(h))+':'+(h%1?'30':'00');
@@ -479,10 +415,16 @@ function renderDetail(){
     `<h3>${e.who}</h3>`+
     `<p class="when">${DAYS[dt.getDay()]}, ${dt.getDate()}/${dt.getMonth()+1}, ${hm(e.s)} đến ${hm(e.e)}</p>`+
     `<dl><dt>Vị trí</dt><dd>${e.job}</dd><dt>Người tham gia</dt><dd>${e.iv}</dd><dt>Địa điểm</dt><dd>${e.pl}</dd><dt>Trạng thái</dt><dd>${past?'Đã hoàn thành':'Sắp diễn ra'}</dd></dl>`+
-    `<div class="acts"><button class="btn" type="button">${person?'Mở hồ sơ ứng viên':'Xem chi tiết'}</button>${past?'':'<button class="btn ghost" type="button">Dời lịch</button>'}</div>`;
+    `<div class="acts">${person?'<a class="btn" href="employer/candidates.html">Mở hồ sơ ứng viên</a>':'<button class="btn" type="button" data-cal-act="detail">Xem chi tiết</button>'}${past?'':'<button class="btn ghost" type="button" data-cal-act="reschedule">Dời lịch</button>'}</div>`;
   document.querySelectorAll('.ev,.today-list button').forEach(b=>b.setAttribute('aria-pressed',String(+b.dataset.id===sel)));
 }
 document.addEventListener('click',ev=>{
+  const act=ev.target.closest('[data-cal-act]');
+  if(act && window.MachViecUI){
+    const msg=act.dataset.calAct==='reschedule'?'Đã ghi nhận yêu cầu dời lịch hẹn.':'Đang hiển thị thông tin lịch hẹn đã chọn.';
+    window.MachViecUI.notify(msg);
+    return;
+  }
   const b=ev.target.closest('.ev,.today-list button');
   if(!b)return;
   sel=+b.dataset.id;renderDetail();
@@ -533,8 +475,16 @@ renderDetail();
     `<li><span>${n}</span><span class="rail"><span class="goal" style="left:${(GOAL/MAX*100).toFixed(2)}%"></span><i style="left:${(v/MAX*100).toFixed(2)}%;background:${v>GOAL?'#E04B55':'#14A89A'}"></i></span><span class="d">${v} ngày</span></li>`
   ).join('');
 })();
+/* ===== 7. Cá nhân hóa lời chào theo tài khoản đang đăng nhập ===== */
+document.addEventListener('DOMContentLoaded',()=>{
+  const D=window.MachViec;
+  if(!D)return;
+  const session=D.getSession?D.getSession():null;
+  const name=(session&&session.name)?session.name:'Linh';
+  const en=D.getPrefs().language==='en';
+  const h1=document.getElementById('greeting');
+  if(h1) h1.textContent=(en?'Good morning, ':'Chào buổi sáng, ')+name;
+});
 </script>
-<script src="assets/recruitment-store.js"></script>
-<script src="assets/recruitment-shell.js"></script>
 </body>
 </html>
